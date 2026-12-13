@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Студия «Контур»: профессия дизайнера</title>
+<meta name="description" content="Профориентационная игра для школьников 9 классов и студентов: пройди путь дизайнера от брифа до печати, собери афишу в настоящем редакторе и узнай, какие творческие профессии тебе близки.">
+<style>:root{--bg:#0e0f22;--panel:#171933;--panel2:#1f2246;--line:#31366e;--ink:#eef0ff;--mut:#a3a9d6;--acc:#7c5cff;--pink:#ff4f9a;--cyan:#38d6ff;--ok:#38d98a;--warn:#ffb020;--bad:#ff5a6e;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ background:radial-gradient(900px 500px at 85% -10%,#3b2a9a55,#0000),radial-gradient(700px 500px at -10% 30%,#ff4f9a22,#0000),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2}
+p{margin:0 0 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* верхняя панель */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 16px;background:#0e0f22e6;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px;white-space:nowrap}
+.brand b{color:var(--pink)}
+.steps{display:flex;gap:6px;flex:1;min-width:0;list-style:none;margin:0;padding:0;align-items:center}
+.steps li{flex:1;height:6px;border-radius:6px;background:#2a2e5e;position:relative;min-width:0}
+.steps li.done{background:var(--acc)}
+.steps li.cur{background:linear-gradient(90deg,var(--pink),var(--acc))}
+.stepname{font-size:12px;color:var(--mut);white-space:nowrap}
+.clock{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.clock .meter{width:74px;height:8px;border-radius:8px;background:#2a2e5e;overflow:hidden}
+.clock .meter i{display:block;height:100%;background:var(--ok);transition:.4s}
+.clock.over .meter i{background:var(--bad)}
+.clock b{color:var(--ink)}
+
+/* каркас */
+.app{max-width:1120px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:20px;align-items:start}
+.prev{position:sticky;top:64px}
+.card{background:linear-gradient(180deg,var(--panel),#141630);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card+.card{margin-top:14px}
+.card h2{font-size:22px;margin-bottom:4px}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);font-weight:800;margin-bottom:6px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+
+/* реплики */
+.say{display:flex;gap:12px;align-items:flex-start}
+.ava{width:68px;height:68px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--line)}
+.ava svg{display:block;width:100%;height:100%}
+.bubble{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;flex:1}
+.bubble b{color:#fff}
+.who{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:2px}
+
+/* кнопки */
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 16px;font-weight:700;transition:.15s}
+.btn:hover{border-color:var(--acc);background:#262a58}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{border:0;background:linear-gradient(135deg,#8a6bff,#ff4f9a);color:#fff;box-shadow:0 8px 24px #7c5cff44}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
+.mt{margin-top:14px}
+
+/* опции */
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;display:block;width:100%}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--cyan);background:#1d3157}
+.opt.ok{border-color:var(--ok);background:#173a3a}
+.opt.no{border-color:var(--bad);background:#3a1e33}
+.opt small{display:block;color:var(--mut);margin-top:2px}
+.note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#12142b;border-left:4px solid var(--acc);font-size:14px}
+.note.bad{border-color:var(--bad)}
+.note.good{border-color:var(--ok)}
+.note.warn{border-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#2a2e5e;color:#d8dcff}
+.chip.new{background:#3b2a7a}
+.info h3{font-size:15px;margin:12px 0 4px;color:var(--cyan)}
+.info p{margin-bottom:8px}
+.info b{color:#fff}
+
+/* мудборд и эскизы */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{border:2px solid var(--line);border-radius:14px;background:var(--panel2);padding:6px;text-align:center;font-size:12px;font-weight:700;position:relative}
+.tile svg{display:block;width:100%;height:auto;border-radius:8px}
+.tile span{display:block;margin-top:4px}
+.tile.sel{border-color:var(--cyan);box-shadow:0 0 0 3px #38d6ff33}
+.tile.ok{border-color:var(--ok)}
+.tile.no{border-color:var(--bad)}
+.tile .tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:#06122a;display:none;place-items:center;font-size:13px;font-weight:900}
+.tile.sel .tick{display:grid}
+@media(max-width:560px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* цвет */
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #0006;padding:0}
+.sw button.sel{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+.lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sample{border-radius:14px;padding:16px 18px;margin-top:8px;border:1px solid #0004}
+.sample h3{font-size:24px;margin-bottom:4px}
+.ratio{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ratio .big{font-size:28px;font-weight:800}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:#2a2e5e}
+.badge.ok{background:#14503a;color:#7dffb8}
+.badge.no{background:#561b2c;color:#ff9aac}
+.cond{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0}
+.cond i{font-style:normal;flex:none;width:20px;text-align:center}
+
+/* шрифты */
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pair{border:2px solid var(--line);border-radius:14px;background:#f4f1ea;color:#1a1a2a;padding:12px;text-align:left}
+.pair:hover{border-color:var(--acc)}
+.pair.sel{border-color:var(--cyan)}
+.pair.no{border-color:var(--bad)}
+.pair.ok{border-color:var(--ok)}
+.pair .h{font-size:22px;line-height:1.1}
+.pair .b{font-size:13px;margin-top:6px;line-height:1.35;color:#3a3a50}
+.pair em{display:block;margin-top:6px;font:700 11px/1.2 "Segoe UI",sans-serif;color:#6a6a86;font-style:normal}
+@media(max-width:560px){.pairs{grid-template-columns:1fr}}
+.slide{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.zone{position:relative;height:8px;border-radius:8px;background:#2a2e5e;margin-top:-3px}
+.para{background:#f4f1ea;color:#16162a;border-radius:14px;padding:16px;margin-top:10px;font-size:15px;max-width:100%}
+
+/* редактор */
+.ed{display:grid;gap:14px}
+.layers{display:flex;flex-wrap:wrap;gap:6px}
+.layers button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.layers button.sel{border-color:var(--cyan);background:#1d3157}
+.insp{display:grid;gap:10px}
+.insp .fld{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;font-size:13px}
+.insp select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel2);padding:6px 11px;font-weight:800}
+.seg button.sel{background:var(--acc)}
+.arts{display:flex;gap:8px;flex-wrap:wrap}
+.arts button{width:58px;height:58px;border:2px solid var(--line);border-radius:12px;background:#12142b;padding:4px}
+.arts button.sel{border-color:var(--cyan)}
+.arts svg{width:100%;height:100%;display:block}
+.score{display:flex;align-items:center;gap:14px}
+.ring{width:86px;height:86px;flex:none;position:relative}
+.ring text{font:800 24px "Segoe UI",sans-serif;fill:#fff}
+.checks{display:grid;gap:6px;margin-top:8px}
+.chk{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;background:#12142b;padding:6px 10px;text-align:left;width:100%;font-size:13px}
+.chk .s{font-weight:900;text-align:center}
+.chk.ok .s{color:var(--ok)}
+.chk.mid .s{color:var(--warn)}
+.chk.bad .s{color:var(--bad)}
+.chk.sel{border-color:var(--cyan)}
+.chk .q{font-size:11px;color:var(--warn);font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tgl{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.tgl.on{background:var(--acc);border-color:var(--acc)}
+.cv{position:relative;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#1a1d3f 0 25%,#15183a 0 50%) 0 0/20px 20px;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.cv svg{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+.cv.blur svg{filter:blur(7px)}
+.cv.deut svg{filter:url(#deut)}
+.cv.static{touch-action:auto}
+.prev .cv svg{max-height:70vh}
+.cap{font-size:12px;color:var(--mut);margin-top:6px;text-align:center}
+.hit{fill:#0000;cursor:move}
+.hit:hover{stroke:#ffffff55;stroke-width:1.5;stroke-dasharray:6 4}
+.selbox{fill:none;stroke:#38d6ff;stroke-width:2;stroke-dasharray:7 5;pointer-events:none}
+.guide{stroke:#ff4f9a;stroke-width:1.5;pointer-events:none}
+.orb{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){.orb{animation:spin 40s linear infinite}@keyframes spin{to{rotate:360deg}}}
+
+/* экспорт */
+.xp{display:grid;gap:12px}
+.xp .g{display:grid;gap:6px}
+.xp .seg{flex-wrap:wrap}
+.report{margin-top:10px;display:grid;gap:6px}
+.rep{display:flex;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:#12142b;border-left:4px solid var(--bad)}
+.rep.ok{border-color:var(--ok)}
+
+/* диалог */
+.meterbar{height:12px;border-radius:12px;background:#2a2e5e;overflow:hidden;margin:6px 0 2px}
+.meterbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--ok));transition:.5s}
+
+/* финал */
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.fin{grid-template-columns:1fr}}
+.skill{display:grid;grid-template-columns:120px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.skill .bar{height:8px;border-radius:8px;background:#2a2e5e;overflow:hidden}
+.skill .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--pink))}
+.prof{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);margin-top:8px}
+.prof b{color:#fff}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:50;pointer-events:none;animation:cf 2.2s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(600deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* мобильный */
+@media(max-width:900px){
+ .app{grid-template-columns:1fr;padding:12px 12px 40px}
+ .prev{position:static;order:-1}
+ .prev .cv svg{max-height:46vh}
+ .stepname{display:none}
+ .brand{font-size:11px}
+ .insp .fld{grid-template-columns:84px 1fr 40px}
+}
+.no-prev .prev{display:none}
+.no-prev .app{grid-template-columns:minmax(0,1fr);max-width:900px}
+.hero{border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero svg{display:block;width:100%;height:auto}
+.sw.s{gap:6px;margin:0}
+.sw.s button{width:30px;height:30px}
+.tools .tgl{flex:none}
+</style></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="deut"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter></svg>
+<div class="top" id="top"></div><main class="app" id="app"><section id="view" aria-live="polite"></section><aside class="prev" id="prev"></aside></main>
+<script>
+/* ===== Общие данные и графика ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let _u=0;const uid=()=>'u'+(++_u);
+
+const FONTS={
+ black:{n:'Arial Black',css:"'Arial Black','Helvetica Neue',Impact,sans-serif",w:900,tag:'гротеск'},
+ grot:{n:'Helvetica',css:"'Helvetica Neue',Helvetica,Arial,sans-serif",w:700,tag:'гротеск'},
+ treb:{n:'Trebuchet',css:"'Trebuchet MS','Segoe UI',sans-serif",w:700,tag:'гуманистический'},
+ verd:{n:'Verdana',css:"Verdana,Geneva,sans-serif",w:700,tag:'гуманистический'},
+ geor:{n:'Georgia',css:"Georgia,'Times New Roman',serif",w:700,tag:'с засечками'},
+ mono:{n:'Courier New',css:"'Courier New',Courier,monospace",w:700,tag:'моноширинный'},
+ impact:{n:'Impact',css:"Impact,'Arial Narrow Bold','Arial Black',sans-serif",w:400,tag:'акцидентный'},
+ script:{n:'Brush Script',css:"'Brush Script MT','Segoe Script','Lucida Handwriting',cursive",w:400,tag:'рукописный'},
+ comic:{n:'Comic Sans',css:"'Comic Sans MS','Comic Neue','Chalkboard SE',cursive",w:700,tag:'«детский»'}};
+const BAD_TONE=['script','comic'];
+
+/* палитра для лаборатории цвета */
+const SW=[['#0b1437','тёмно-синий'],['#1f4fd8','школьный синий'],['#ffffff','белый'],['#f4f1ea','молочный'],['#ffd23f','жёлтый'],['#ff5c8a','розовый'],['#27d3c3','бирюзовый'],['#111111','почти чёрный'],['#8a8fa8','серо-голубой'],['#ff7a2f','оранжевый'],['#7c5cff','фиолетовый']];
+const swName=c=>(SW.find(x=>x[0]==c)||[0,c])[1];
+
+/* цвет */
+const hex2rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const lum=h=>{const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function hsl(h){let [r,g,b]=hex2rgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;
+ if(d){H=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}
+ const L=(mx+mn)/2,S=d?d/(1-Math.abs(2*L-1)):0;return [H,S,L]}
+const isBlue=h=>{const [H,S,L]=hsl(h);return H>=205&&H<=250&&S>.35&&L>.08&&L<.75};
+
+/* ===== Персонажи ===== */
+function person(kind,m='n'){
+ const u=uid();
+ const mouth={n:'<path d="M51 79 q9 6 18 0" fill="none" stroke="#7a3340" stroke-width="2.6" stroke-linecap="round"/>',
+  h:'<path d="M48 76 q12 15 24 0z" fill="#fff" stroke="#7a3340" stroke-width="2.4" stroke-linejoin="round"/>',
+  w:'<ellipse cx="60" cy="80" rx="4.5" ry="5.5" fill="#8a2f45"/>',
+  t:'<path d="M52 80 h16" stroke="#7a3340" stroke-width="2.6" stroke-linecap="round"/>'}[m];
+ const brow=m=='t'?'<path d="M43 47 l13 -3 M64 44 l13 3" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>'
+  :m=='w'?'<path d="M43 46 q6.5-6 13 0 M64 46 q6.5-6 13 0" fill="none" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>'
+  :'<path d="M43 48 q6.5-3 13 0 M64 48 q6.5-3 13 0" fill="none" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>';
+ const eyes='<circle cx="50" cy="58" r="3" fill="#20172c"/><circle cx="70" cy="58" r="3" fill="#20172c"/><circle cx="51" cy="57" r="1" fill="#fff"/><circle cx="71" cy="57" r="1" fill="#fff"/>';
+ if(kind=='mentor')return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4f9a"/></linearGradient></defs>
+ <rect width="120" height="120" fill="url(#${u})"/>
+ <path d="M14 122 C14 100 34 94 60 94 C86 94 106 100 106 122Z" fill="#1f2240"/><path d="M46 94 L60 108 L74 94Z" fill="#2c3060"/>
+ <rect x="51" y="82" width="18" height="16" rx="6" fill="#d9a67c"/>
+ <ellipse cx="60" cy="58" rx="24" ry="27" fill="#ecbb91"/><ellipse cx="36" cy="60" rx="4" ry="7" fill="#e3ab80"/><ellipse cx="84" cy="60" rx="4" ry="7" fill="#e3ab80"/>
+ <path d="M35 56 C30 26 62 14 80 28 C90 36 88 50 85 56 C82 46 76 40 66 38 C54 36 42 42 35 56Z" fill="#3a3956"/><path d="M60 22 C70 20 84 26 86 38" fill="none" stroke="#6a69a0" stroke-width="3" stroke-linecap="round"/>
+ ${brow}${eyes}<rect x="40" y="50" width="19" height="15" rx="5" fill="#ffffff22" stroke="#15152a" stroke-width="3"/><rect x="61" y="50" width="19" height="15" rx="5" fill="#ffffff22" stroke="#15152a" stroke-width="3"/><path d="M59 56 h2" stroke="#15152a" stroke-width="3"/>
+ <path d="M60 62 l-2 8 h5" fill="none" stroke="#c98f66" stroke-width="2" stroke-linecap="round"/>${mouth}</svg>`;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+ <rect width="120" height="120" fill="url(#${u})"/>
+ <path d="M12 122 C12 100 32 94 60 94 C88 94 108 100 108 122Z" fill="#2c4c78"/><path d="M44 94 L60 114 L76 94Z" fill="#f2f4ff"/><path d="M44 94 L52 120 M76 94 L68 120" stroke="#1f3558" stroke-width="3"/>
+ <rect x="52" y="82" width="16" height="16" rx="6" fill="#e2ad86"/>
+ <circle cx="60" cy="25" r="13" fill="#4a2c2a"/>
+ <ellipse cx="60" cy="58" rx="23" ry="27" fill="#f3c9a5"/>
+ <path d="M36 58 C28 22 92 22 84 58 C82 44 76 38 60 37 C44 38 38 44 36 58Z" fill="#4a2c2a"/>
+ ${brow}${eyes}<path d="M42 56 q8-9 16 0 M62 56 q8-9 16 0" fill="none" stroke="#20172c" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+ <path d="M60 62 l-2 8 h5" fill="none" stroke="#d29c78" stroke-width="2" stroke-linecap="round"/>${mouth}<circle cx="38" cy="70" r="2.8" fill="#ffd36a"/><circle cx="82" cy="70" r="2.8" fill="#ffd36a"/></svg>`}
+const ava=(k,m)=>`<div class="ava">${person(k,m)}</div>`;
+
+/* ===== Иллюстрации для афиши: рамка 320x320 с центром (0,0) ===== */
+function artSVG(id,c1,c2,u=uid()){
+ const g=`<defs><radialGradient id="${u}g"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${u}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+ if(id=='atom')return g+`<circle r="158" fill="url(#${u}g)"/><g class="orb">`+[0,60,120].map(a=>`<g transform="rotate(${a})"><ellipse rx="146" ry="52" fill="none" stroke="${c2}" stroke-width="7" opacity=".92"/><circle cx="146" cy="0" r="13" fill="${c1}" stroke="${c2}" stroke-width="4"/></g>`).join('')+`</g><circle r="34" fill="url(#${u}p)"/><circle cx="-10" cy="-10" r="10" fill="#fff" opacity=".45"/>`;
+ if(id=='planet')return g+`<circle r="158" fill="url(#${u}g)"/>
+  ${[[-130,-110,4],[120,-120,3],[-140,60,3],[135,95,4],[20,-148,3],[-60,140,3],[75,150,2.5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c2}" opacity=".85"/>`).join('')}
+  <g transform="rotate(-22)"><ellipse rx="152" ry="38" fill="none" stroke="${c2}" stroke-width="13" opacity=".55"/>
+  <circle r="96" fill="url(#${u}p)"/><circle cx="-34" cy="-30" r="14" fill="#0003"/><circle cx="30" cy="22" r="20" fill="#0003"/><circle cx="-8" cy="52" r="9" fill="#0003"/><circle cx="46" cy="-44" r="8" fill="#0003"/>
+  <path d="M-152 0 A152 38 0 0 0 152 0" fill="none" stroke="${c2}" stroke-width="13"/></g>`;
+ if(id=='dna'){let a='',b='',r='',n='';for(let i=0;i<=50;i++){const y=-150+i*6,x1=64*Math.sin(i*.23),x2=-x1;a+=(i?'L':'M')+x1.toFixed(1)+' '+y+' ';b+=(i?'L':'M')+x2.toFixed(1)+' '+y+' ';
+   if(i%3==0&&i<50)r+=`<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${c2}" stroke-width="4" opacity=".55"/>`;
+   if(i%6==0){n+=`<circle cx="${x1.toFixed(1)}" cy="${y}" r="8" fill="${c1}"/><circle cx="${x2.toFixed(1)}" cy="${y}" r="8" fill="${c2}"/>`}}
+  return g+`<circle r="158" fill="url(#${u}g)"/><g transform="rotate(28)">${r}<path d="${a}" fill="none" stroke="${c1}" stroke-width="10" stroke-linecap="round"/><path d="${b}" fill="none" stroke="${c2}" stroke-width="10" stroke-linecap="round"/>${n}</g>`}
+ if(id=='bulb'){const rays=Array.from({length:11},(_,i)=>{const a=(-200+i*22)*Math.PI/180;return `<line x1="${(122*Math.cos(a)).toFixed(1)}" y1="${(-30+122*Math.sin(a)).toFixed(1)}" x2="${(150*Math.cos(a)).toFixed(1)}" y2="${(-30+150*Math.sin(a)).toFixed(1)}" stroke="${c1}" stroke-width="8" stroke-linecap="round"/>`}).join('');
+  return g+`<circle cy="-30" r="150" fill="url(#${u}g)"/>${rays}
+  <path d="M-52 62 C-52 30 -92 14 -92 -30 A92 92 0 0 1 92 -30 C92 14 52 30 52 62Z" fill="url(#${u}p)"/>
+  <path d="M-62 -40 A66 66 0 0 1 -20 -86" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".5"/>
+  <path d="M-20 62 V8 M20 62 V8 M-20 8 q10 -22 20 0 q10 -22 20 0" fill="none" stroke="${c2}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="-50" y="62" width="100" height="14" rx="5" fill="${c2}"/><rect x="-44" y="80" width="88" height="14" rx="5" fill="${c2}" opacity=".85"/><rect x="-36" y="98" width="72" height="14" rx="5" fill="${c2}" opacity=".7"/><path d="M-18 116 h36 l-6 12 h-24z" fill="${c2}" opacity=".6"/>`}
+ return ''}
+const ART=[['atom','Атом'],['planet','Планета'],['dna','ДНК'],['bulb','Идея']];
+
+/* ===== Миниатюры референсов (120x160) ===== */
+function mini(k){const u=uid();
+ const f=`<svg viewBox="0 0 120 160" role="img" aria-hidden="true">`;
+ if(k==0)return f+`<rect width="120" height="160" fill="#f6f6f2"/><circle cx="82" cy="52" r="30" fill="#e8322a"/><rect x="10" y="10" width="50" height="9" fill="#111"/><rect x="10" y="24" width="34" height="9" fill="#111"/><path d="M10 100 H110 M10 108 H110" stroke="#111" stroke-width="1.5"/><rect x="10" y="118" width="46" height="5" fill="#888"/><rect x="10" y="128" width="62" height="5" fill="#bbb"/><rect x="10" y="138" width="38" height="5" fill="#bbb"/><text x="10" y="94" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#111">Aa</text></svg>`;
+ if(k==1)return f+`<defs><filter id="${u}"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="120" height="160" fill="#090a29"/><g fill="none" filter="url(#${u})"><circle cx="60" cy="70" r="40" stroke="#ff2bd6" stroke-width="5"/><circle cx="60" cy="70" r="24" stroke="#2be8ff" stroke-width="5"/><path d="M0 130 H120" stroke="#2be8ff" stroke-width="4"/></g><circle cx="60" cy="70" r="40" fill="none" stroke="#ffd0f6" stroke-width="1.6"/><circle cx="60" cy="70" r="24" fill="none" stroke="#d0fbff" stroke-width="1.6"/><path d="M0 130 H120" stroke="#fff" stroke-width="1.2"/><rect x="26" y="140" width="68" height="6" rx="3" fill="#2be8ff"/></svg>`;
+ if(k==2)return f+`<rect width="120" height="160" fill="#dff1ff"/>`+[[60,38,1],[36,62,0],[84,62,2],[60,86,3]].map(([x,y,t])=>`<g transform="translate(${x} ${y})"><path d="M0 -22 L24 -10 L0 2 L-24 -10Z" fill="#8fd3ff"/><path d="M-24 -10 L0 2 V30 L-24 18Z" fill="#4a8dff"/><path d="M24 -10 L0 2 V30 L24 18Z" fill="#2b5fd9"/></g>`).join('')+`<rect x="14" y="126" width="60" height="6" fill="#2b5fd9"/><rect x="14" y="138" width="40" height="5" fill="#7aa8ff"/></svg>`;
+ if(k==3)return f+`<defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3df5"/><stop offset="1" stop-color="#ff5ea8"/></linearGradient><radialGradient id="${u}b"><stop offset="0" stop-color="#7ef7ff"/><stop offset="1" stop-color="#7ef7ff" stop-opacity="0"/></radialGradient><radialGradient id="${u}c"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs><rect width="120" height="160" fill="url(#${u}a)"/><circle cx="34" cy="50" r="44" fill="url(#${u}b)"/><circle cx="90" cy="96" r="40" fill="url(#${u}c)"/><rect x="14" y="118" width="64" height="8" rx="4" fill="#fff"/><rect x="14" y="132" width="42" height="5" rx="2.5" fill="#ffffffaa"/></svg>`;
+ if(k==4)return f+`<rect width="120" height="160" fill="#ffe14a"/><circle cx="60" cy="52" r="26" fill="#ff9d2e" stroke="#2b2b2b" stroke-width="3"/><circle cx="51" cy="48" r="3.5" fill="#2b2b2b"/><circle cx="69" cy="48" r="3.5" fill="#2b2b2b"/><path d="M48 60 q12 14 24 0" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/><path d="M60 20 v-10 M30 30 l-7 -7 M90 30 l7 -7" stroke="#ff9d2e" stroke-width="4" stroke-linecap="round"/><ellipse cx="28" cy="102" rx="22" ry="11" fill="#fff" stroke="#2b2b2b" stroke-width="3"/><ellipse cx="92" cy="110" rx="20" ry="10" fill="#fff" stroke="#2b2b2b" stroke-width="3"/><text x="60" y="146" text-anchor="middle" font-family="Comic Sans MS,cursive" font-weight="900" font-size="26" fill="#e6246d" stroke="#2b2b2b" stroke-width="1.5">ВАУ!</text></svg>`;
+ if(k==5)return f+`<rect width="120" height="160" fill="#f1e3c4"/><rect x="6" y="6" width="108" height="148" fill="none" stroke="#9b6b2f" stroke-width="2"/><rect x="11" y="11" width="98" height="138" fill="none" stroke="#9b6b2f" stroke-width="1"/><g fill="#c98f58">${[[18,18],[102,18],[18,142],[102,142]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g><path d="M30 60 q30 -26 60 0 q-30 26 -60 0z" fill="none" stroke="#b5532e" stroke-width="2.5"/><circle cx="60" cy="60" r="7" fill="#b5532e"/><text x="60" y="108" text-anchor="middle" font-family="Brush Script MT,cursive" font-size="30" fill="#6e3a1c">Love</text><path d="M30 122 h60" stroke="#9b6b2f" stroke-width="1.5"/></svg>`;
+ if(k==6)return f+`<rect width="120" height="160" fill="#2a2a2a"/><path d="M0 0 H120 V30 L100 24 L84 38 L60 26 L40 40 L18 28 L0 36Z" fill="#111"/><path d="M0 160 V128 L22 136 L48 122 L74 138 L100 126 L120 134 V160Z" fill="#111"/><path d="M14 70 q20 -30 36 0 t40 -6 M18 84 q30 -20 70 2" fill="none" stroke="#e8322a" stroke-width="5" stroke-linecap="round"/><text x="60" y="112" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="20" fill="#eee" transform="rotate(-6 60 112)">NO RULES</text><circle cx="96" cy="52" r="5" fill="#eee"/></svg>`;
+ return f+`<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82c4"/><stop offset="1" stop-color="#1b4b82"/></linearGradient></defs><rect width="120" height="160" fill="url(#${u})"/>${[22,40,58,76].map((x,i)=>`<rect x="${x+4}" y="${110-i*14}" width="12" height="${i*14+12}" fill="#fff" opacity="${.5+i*.15}"/>`).join('')}<path d="M18 74 L46 52 L66 62 L100 26" fill="none" stroke="#7ef0a8" stroke-width="3.5"/><path d="M100 26 l-12 3 m12 -3 l-2 12" stroke="#7ef0a8" stroke-width="3.5" fill="none"/><g fill="#d8e6f5">${[26,54,82].map(x=>`<circle cx="${x}" cy="138" r="6"/>`).join('')}</g><rect x="14" y="148" width="50" height="3" fill="#ffffff88"/></svg>`}
+const MOOD=[['Швейцарский стиль',1,'Строгая сетка и крупный шрифт: классика для информации'],['Неон и свечение',1,'Эффектно и «космично», хорошо ловит взгляд молодой аудитории'],['Изометрия',1,'Аккуратные объёмные формы подходят для науки и технологий'],['Градиенты',1,'Современный абстрактный стиль для научно-популярных событий'],['Детский мультфильм',0,'Слишком детский: старшеклассники такую афишу не воспримут всерьёз'],['Винтаж с орнаментом',0,'Свадебная эстетика, не про науку и не про современность'],['Гранж / панк',0,'Агрессивный стиль не передаёт тон «научно и дружелюбно»'],['Корпоративный сток',0,'Обезличенные шаблонные картинки: афиша потеряется среди сотни других']];
+
+/* ===== Эскизы-композиции (120x168) ===== */
+function sketch(k){
+ const b=(x,y,w,h,c='#9aa3d9',r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+ const f='<svg viewBox="0 0 120 168" role="img" aria-hidden="true"><rect width="120" height="168" fill="#f4f1ea"/>';
+ if(k==0)return f+b(14,10,14,14,'#c3c8ea',7)+b(24,32,72,12,'#2b2f66')+b(40,48,40,10,'#2b2f66')+`<circle cx="60" cy="96" r="30" fill="#7c5cff" opacity=".8"/>`+b(36,134,48,8,'#ff4f9a')+b(30,147,60,4)+b(40,155,40,4)+b(86,140,20,20,'#2b2f66')+'</svg>';
+ if(k==1)return f+b(100,10,14,14,'#c3c8ea',7)+b(10,28,74,12,'#2b2f66')+b(10,44,44,10,'#2b2f66')+`<circle cx="76" cy="92" r="38" fill="#7c5cff" opacity=".8"/>`+b(10,134,46,8,'#ff4f9a')+b(10,147,60,4)+b(10,155,40,4)+b(92,138,20,20,'#2b2f66')+'</svg>';
+ if(k==2)return f+b(12,12,40,14)+b(66,22,40,14)+b(20,60,60,14)+b(52,90,50,14)+b(14,120,56,14)+b(70,132,36,14)+b(30,150,30,10)+'</svg>';
+ return f+`<circle cx="60" cy="84" r="52" fill="#7c5cff" opacity=".85"/>`+b(22,44,76,14,'#fff')+b(30,70,60,10,'#fff')+b(26,92,68,10,'#ffffffcc')+b(34,112,52,8,'#ffffffaa')+b(12,150,24,10,'#2b2f66')+'</svg>'}
+const SK=[['Центральная ось','Симметрия: всё по центру, спокойный и понятный маршрут взгляда',1],['Диагональ и асимметрия','Текст слева, образ справа: динамика и выравнивание по левому краю',1],['Все блоки одного веса','Нет иерархии: взгляду не за что зацепиться, всё одинаково важно',0],['Текст поверх картинки','Текст на пёстрой картинке сливается с ней и плохо читается',0]];
+
+/* ===== Сцена студии ===== */
+function studio(){const u=uid();
+ const bld=[[0,150,40,150],[34,170,36,130],[64,120,44,180],[104,160,34,140],[134,100,50,200],[178,150,40,150],[214,130,46,170]];
+ return `<svg viewBox="0 0 800 330" role="img" aria-label="Студия дизайна">
+ <defs><linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241a5a"/><stop offset="1" stop-color="#4a1f6e"/></linearGradient>
+ <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d9a"/><stop offset=".6" stop-color="#ff6b9a"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+ <linearGradient id="${u}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3a"/><stop offset="1" stop-color="#5a3622"/></linearGradient>
+ <radialGradient id="${u}l"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+ <rect width="800" height="330" fill="url(#${u}w)"/>
+ <rect x="40" y="36" width="270" height="170" rx="8" fill="#0d0c2a"/><svg x="46" y="42" width="258" height="158" viewBox="0 0 258 158" preserveAspectRatio="xMidYMid slice"><rect width="260" height="160" fill="url(#${u}s)"/><circle cx="190" cy="52" r="20" fill="#fff3c4" opacity=".95"/>${bld.map(([x,y,w,h])=>`<rect x="${x}" y="${y-30}" width="${w}" height="${h}" fill="#1b1245"/>${[0,1,2,3].map(i=>`<rect x="${x+6+(i%2)*14}" y="${y-18+Math.floor(i/2)*16}" width="6" height="8" fill="#ffd77a" opacity=".8"/>`).join('')}`).join('')}</svg>
+ <path d="M175 42 V200 M46 120 H304" stroke="#0d0c2a" stroke-width="5"/>
+ <rect x="350" y="30" width="220" height="150" rx="6" fill="#b98a5a" stroke="#6a4424" stroke-width="6"/>
+ ${[[366,46,0,'#7c5cff'],[420,50,1,'#ff4f9a'],[476,44,2,'#38d6ff'],[372,108,3,'#ffd23f'],[430,106,0,'#2dd4bf'],[490,110,1,'#fff']].map(([x,y,k,c],i)=>`<g transform="rotate(${[-4,3,-2,4,-3,2][i]} ${x+22} ${y+30})"><rect x="${x}" y="${y}" width="44" height="58" fill="${c}" opacity=".92"/><rect x="${x+6}" y="${y+8}" width="22" height="5" fill="#fff" opacity=".8"/><circle cx="${x+30}" cy="${y+34}" r="8" fill="#fff" opacity=".55"/><rect x="${x+6}" y="${y+46}" width="30" height="3" fill="#fff" opacity=".6"/><circle cx="${x+22}" cy="${y-2}" r="3.5" fill="#e8322a"/></g>`).join('')}
+ <rect x="620" y="60" width="130" height="14" rx="3" fill="#7a4e2c"/><rect x="620" y="130" width="130" height="14" rx="3" fill="#7a4e2c"/>
+ <g><rect x="634" y="28" width="30" height="32" rx="4" fill="#ff4f9a"/><rect x="672" y="40" width="26" height="20" rx="3" fill="#38d6ff"/><rect x="706" y="22" width="30" height="38" rx="4" fill="#ffd23f"/></g>
+ <path d="M650 130 q-14 -30 4 -56 M652 130 q10 -26 34 -34 M654 130 q26 -14 48 -2" fill="none" stroke="#2a8a5a" stroke-width="5" stroke-linecap="round"/><path d="M700 144 h30 l-4 -22 h-22z" fill="#e0e0f4"/>
+ <rect x="0" y="228" width="800" height="102" fill="url(#${u}d)"/><rect x="0" y="228" width="800" height="8" fill="#a8724a"/>
+ <rect x="330" y="140" width="190" height="104" rx="8" fill="#16183a" stroke="#c8ccf0" stroke-width="5"/><rect x="338" y="148" width="174" height="88" fill="#232a66"/>
+ <g transform="translate(375 154)"><rect width="80" height="76" fill="#1d2b6e"/><circle cx="40" cy="42" r="14" fill="none" stroke="#7fd6ff" stroke-width="2"/><ellipse cx="40" cy="42" rx="22" ry="8" fill="none" stroke="#ffc83d" stroke-width="2"/><rect x="12" y="8" width="56" height="7" fill="#fff"/><rect x="22" y="18" width="36" height="5" fill="#ffc83d"/><rect x="18" y="64" width="44" height="4" fill="#fff" opacity=".8"/></g>
+ <rect x="410" y="244" width="30" height="16" fill="#9ea4d4"/><rect x="390" y="258" width="70" height="8" rx="4" fill="#c8ccf0"/>
+ <rect x="300" y="276" width="170" height="18" rx="5" fill="#2a2d52"/>${Array.from({length:14},(_,i)=>`<rect x="${306+i*11.6}" y="280" width="8" height="4" rx="1" fill="#6b72b8"/>`).join('')}
+ <path d="M594 228 q-4 -30 24 -44 l26 -34" fill="none" stroke="#c8ccf0" stroke-width="6" stroke-linecap="round"/><path d="M628 138 l34 12 l-10 22z" fill="#ffcf5c"/><circle cx="648" cy="168" r="80" fill="url(#${u}l)"/>
+ <rect x="236" y="242" width="30" height="36" rx="6" fill="#ff4f9a"/><path d="M266 252 q14 2 0 18" fill="none" stroke="#ff4f9a" stroke-width="5"/><path d="M244 236 q-4 -10 2 -14 M254 236 q-4 -10 2 -14" fill="none" stroke="#ffffff88" stroke-width="3" stroke-linecap="round"/>
+ <g transform="translate(90 246) rotate(-8)"><rect width="110" height="14" rx="3" fill="#ffd23f"/><rect y="20" width="84" height="12" rx="3" fill="#38d6ff"/><path d="M-6 7 l6 -4 v8z" fill="#f3c9a5"/></g>
+ </svg>`}
+
+/* ===== Модель афиши, отрисовка, проверки ===== */
+const W=600,H=840,MM=W/297; // 1 мм ≈ 2.02 ед.
+const NAMES={title:'Заголовок',sub:'Подзаголовок',date:'Дата',place:'Место',art:'Картинка',logo:'Логотип',qr:'QR-код'};
+const TEXTS=['title','sub','date','place'];
+
+function newP(){return {on:0,
+ pal:{bg:'#f4f1ea',fg:'#1a1a2a',acc:'#8a8fa8'},
+ art:{id:null,x:300,y:440,s:.9},
+ title:{x:300,y:165,size:64,font:'black',c:'fg',c2:'acc',al:'c',lines:['ФЕСТИВАЛЬ','НАУКИ'],bold:1,lh:1.05,tr:0},
+ sub:{x:300,y:700,size:24,font:'grot',c:'fg',al:'c',lines:['Опыты, лекции','и квиз для всех'],bold:0,lh:1.25,tr:0},
+ date:{x:300,y:650,size:38,font:'grot',c:'acc',al:'c',lines:['14 МАЯ · 12:00'],bold:1,lh:1.1,tr:0},
+ place:{x:300,y:775,size:22,font:'grot',c:'fg',al:'c',lines:['Школа №7 · актовый зал'],bold:0,lh:1.1,tr:0},
+ logo:{x:60,y:62,s:1},qr:{x:505,y:740,s:1},
+ headFont:'black',bodyFont:'grot',lh:1.25,tr:0,layout:0};}
+
+/* черновики: у каждого есть намеренные недочёты, которые игрок исправляет */
+const DRAFT=[
+ {title:{x:300,y:165,size:56,al:'c'},art:{x:300,y:440,s:.9},date:{x:300,y:650,size:28,al:'c'},sub:{x:268,y:700,size:24,al:'c'},place:{x:335,y:775,size:22,al:'c'},logo:{x:60,y:62,s:.6},qr:{x:505,y:740,s:.7}},
+ {title:{x:40,y:170,size:58,al:'l'},art:{x:375,y:470,s:1},date:{x:62,y:690,size:26,al:'l'},sub:{x:58,y:735,size:24,al:'l'},place:{x:78,y:795,size:22,al:'l'},logo:{x:530,y:62,s:.55},qr:{x:510,y:745,s:.65}}];
+function applyLayout(P,k){const d=DRAFT[k];P.layout=k;for(const id of TEXTS)Object.assign(P[id],d[id]);Object.assign(P.art,d.art);Object.assign(P.logo,d.logo);Object.assign(P.qr,d.qr);
+ P.title.font=P.headFont;P.date.font=P.bodyFont;P.sub.font=P.bodyFont;P.place.font=P.bodyFont;P.sub.lh=P.lh;P.sub.tr=P.tr;
+ // второй уровень текста: подзаголовок и место обычным начертанием
+ P.date.bold=1}
+
+const colOf=(c,pal)=>({fg:pal.fg,acc:pal.acc,w:'#ffffff',k:'#111111'}[c]||pal.fg);
+
+/* псевдо-QR (21x21) */
+const QRP=(()=>{let s=7,m=[];const rnd=()=>(s=(s*48271)%2147483647)/2147483647;
+ for(let y=0;y<21;y++){m[y]=[];for(let x=0;x<21;x++)m[y][x]=rnd()>.52}
+ const fin=(ox,oy)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=ox+x,Y=oy+y;if(X<0||Y<0||X>20||Y>20)continue;const e=x==7||y==7;const r=Math.max(Math.abs(x-3),Math.abs(y-3));m[Y][X]=e?false:(r==3||r<=1)}};
+ fin(0,0);fin(14,0);fin(0,14);
+ let d='';for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(m[y][x])d+=`M${x*4} ${y*4}h4v4h-4z`;return d})();
+
+function posterSVG(P,o={}){
+ const {bg,fg,acc}=P.pal,mode=o.mode||'view',b=(o.bleed||0)*MM,u=uid();
+ const vb=o.vb||(mode=='edit'?'-10 -10 620 860':'0 0 600 840');
+ let h=`<svg id="${o.id||'ps'}" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="Афиша фестиваля науки">`;
+ if(!P.on)return h+`<rect width="600" height="840" fill="#fff"/><rect x="24" y="24" width="552" height="792" fill="none" stroke="#b79bff" stroke-width="6" stroke-dasharray="22 16"/><text x="300" y="410" text-anchor="middle" font-size="46" fill="#b79bff" font-family="Segoe UI,Arial,sans-serif" font-weight="800">Здесь будет</text><text x="300" y="470" text-anchor="middle" font-size="46" fill="#b79bff" font-family="Segoe UI,Arial,sans-serif" font-weight="800">афиша А3</text></svg>`;
+ const dark=lum(bg)<.25;
+ h+=`<defs><radialGradient id="${u}g" cx="${P.art.x/600}" cy="${P.art.y/840}" r=".55"><stop offset="0" stop-color="${acc}" stop-opacity="${dark?.28:.22}"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient><clipPath id="${u}c"><rect x="${-b}" y="${-b}" width="${600+2*b}" height="${840+2*b}"/></clipPath></defs>`;
+ h+=`<g clip-path="url(#${u}c)"><rect x="${-b}" y="${-b}" width="${600+2*b}" height="${840+2*b}" fill="${bg}"/><rect x="${-b}" y="${-b}" width="${600+2*b}" height="${840+2*b}" fill="url(#${u}g)"/>`;
+ // декор: мелкие «звёзды» и большое кольцо
+ h+=`<g opacity="${dark?.5:.28}" fill="${fg}">`+[[90,300],[520,250],[70,520],[545,560],[150,210],[460,640],[330,95],[110,640],[560,420]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${1.6+(i%3)}"/>`).join('')+`</g>`;
+ h+=`<circle cx="${P.art.x}" cy="${P.art.y}" r="${190*P.art.s}" fill="none" stroke="${acc}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 9"/>`;
+ // картинка
+ const a=P.art;
+ if(a.id)h+=`<g transform="translate(${a.x} ${a.y}) scale(${a.s})">${artSVG(a.id,acc,fg,u+'a')}</g>`;
+ else h+=`<g transform="translate(${a.x} ${a.y}) scale(${a.s})"><circle r="140" fill="none" stroke="${fg}" stroke-opacity=".35" stroke-width="5" stroke-dasharray="14 12"/><text text-anchor="middle" y="8" font-size="26" fill="${fg}" opacity=".5" font-family="Segoe UI,Arial,sans-serif" font-weight="600">иллюстрация</text></g>`;
+ // QR и логотип
+ const q=P.qr,l=P.logo;
+ h+=`<g transform="translate(${q.x-50*q.s} ${q.y-50*q.s}) scale(${q.s})" data-el="qr"><rect width="100" height="100" rx="9" fill="#fff"/><g transform="translate(8 8)" fill="#111"><path d="${QRP}"/></g></g>`;
+ h+=`<g transform="translate(${l.x} ${l.y}) scale(${l.s})" data-el="logo"><circle r="30" fill="#fff"/><circle r="26" fill="#1f4fd8"/><path d="M0 -17 l4.5 9 10 1.4 -7.2 7 1.8 10 -9.1 -4.8 -9.1 4.8 1.8 -10 -7.2 -7 10 -1.4z" fill="#ffd23f"/><text y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="Arial,sans-serif">ШКОЛА №7</text></g>`;
+ // текст
+ for(const id of TEXTS){const e=P[id],f=FONTS[e.font],an={l:'start',c:'middle',r:'end'}[e.al];
+  h+=`<text data-el="${id}" x="${e.x}" y="${e.y}" font-size="${e.size}" font-family="${esc(f.css).replace(/&quot;/g,"'")}" font-weight="${e.bold?f.w:500}" text-anchor="${an}" letter-spacing="${((e.tr||0)*e.size).toFixed(2)}">`+
+   e.lines.map((t,i)=>`<tspan x="${e.x}" dy="${i?(e.size*(e.lh||1.15)).toFixed(1):0}" fill="${colOf(i&&e.c2?e.c2:e.c,P.pal)}">${esc(t)}</tspan>`).join('')+`</text>`}
+ h+=`</g>`;
+ // печатные метки
+ if(o.marks){const m='#111',t=b+MM*2;h+=`<rect x="0" y="0" width="600" height="840" fill="none" stroke="#ff2a6d" stroke-width="1.2"/>`+(b?`<rect x="${-b}" y="${-b}" width="${600+2*b}" height="${840+2*b}" fill="none" stroke="#ff2a6d" stroke-width="1" stroke-dasharray="4 3"/>`:'')+[[0,0,-1,-1],[600,0,1,-1],[0,840,-1,1],[600,840,1,1]].map(([x,y,dx,dy])=>`<path d="M${x+dx*(b+3)} ${y} h${dx*14} M${x} ${y+dy*(b+3)} v${dy*14}" stroke="${m}" stroke-width="1.4"/>`).join('')}
+ if(o.grid&&mode=='edit'){h+=`<rect x="30" y="30" width="540" height="780" fill="none" stroke="#ff4f9a" stroke-width="1.4" stroke-dasharray="8 6"/><path d="M300 0 V840 M0 420 H600" stroke="#38d6ff" stroke-width="1" opacity=".7"/>`+Array.from({length:19},(_,i)=>`<path d="M${(i+1)*30} 0 V840" stroke="#ffffff" stroke-width=".6" opacity=".18"/>`).join('')+Array.from({length:27},(_,i)=>`<path d="M0 ${(i+1)*30} H600" stroke="#ffffff" stroke-width=".6" opacity=".18"/>`).join('')}
+ return h+(o.noclose?'':'</svg>')}
+
+/* ===== Измерение и проверки ===== */
+let BB={};
+function measure(svg){BB={};for(const k of TEXTS){const el=svg.querySelector(`[data-el=${k}]`);const bx=el.getBBox();BB[k]={x:bx.x,y:bx.y,w:bx.width,h:bx.height}}
+ const a=P.art,l=P.logo,q=P.qr;BB.art={x:a.x-160*a.s,y:a.y-160*a.s,w:320*a.s,h:320*a.s};BB.logo={x:l.x-30*l.s,y:l.y-30*l.s,w:60*l.s,h:60*l.s};BB.qr={x:q.x-50*q.s,y:q.y-50*q.s,w:100*q.s,h:100*q.s};return BB}
+const inset=(b,k)=>({x:b.x+b.w*k,y:b.y+b.h*k,w:b.w*(1-2*k),h:b.h*(1-2*k)});
+const hit=(a,b,pad=2)=>a.x+a.w-pad>b.x&&b.x+b.w-pad>a.x&&a.y+a.h-pad>b.y&&b.y+b.h-pad>a.y;
+
+function runChecks(P,known){
+ const out=[],bg=P.pal.bg,add=(id,name,w,v,msg,tip,q)=>out.push({id,name,w,v:Math.max(0,Math.min(1,v)),msg,tip,q:q&&!known[q]});
+ // 1 контраст
+ {let ok=0,bad=[];for(const k of TEXTS){const e=P[k],cs=[e.c,e.c2||e.c].map(c=>contrast(colOf(c,P.pal),bg)),r=Math.min(...cs),need=e.size>=40?3:4.5;if(r>=need)ok++;else bad.push(`${NAMES[k]}: ${r.toFixed(1)}:1, нужно не меньше ${need}:1`)}
+  add('c1','Контраст текста',12,ok/4,bad.length?bad.join('; '):'Весь текст читается на фоне',bad.length?'Сделай текст светлее на тёмном фоне или темнее на светлом. Мелкому тексту нужно 4.5:1, крупному 3:1.':'')}
+ // 2 иерархия
+ {const t=P.title.size,d=P.date.size,s=P.sub.size,p=P.place.size,A=t>=1.6*Math.max(d,s,p),B=d>=1.15*Math.max(s,p);
+  add('c2','Иерархия',12,(A?.6:0)+(B?.4:0),A&&B?'Заголовок главнее даты, дата главнее остального':(!A?'Заголовок должен быть минимум в 1,6 раза крупнее остальных блоков':'Дата должна быть заметнее подзаголовка и места'),'Размер — самый быстрый способ показать важность. Порядок: название, дата, подробности.')}
+ // 3 размеры
+ {let c=0,m=[];const mn=Math.min(P.title.size,P.sub.size,P.date.size,P.place.size);
+  if(P.title.size>=64)c++;else m.push(`заголовок ${P.title.size} (нужно ≥64)`);if(P.date.size>=30)c++;else m.push(`дата ${P.date.size} (нужно ≥30)`);if(mn>=20)c++;else m.push(`самый мелкий текст ${mn} (нужно ≥20)`);
+  add('c3','Читается с 3 метров',10,c/3,m.length?'Слишком мелко: '+m.join(', '):'Размеры подходят для коридора',`Афишу будут смотреть с 2–3 метров. Правило: примерно 1 см высоты букв на метр расстояния.`,'where')}
+ // 4 поля
+ {let v=0,bad=[];for(const k of [...TEXTS,'logo','qr']){const b=BB[k];if(b.x<29||b.y<29||b.x+b.w>571||b.y+b.h>811){v++;bad.push(NAMES[k])}}
+  add('c4','Поля от края',8,1-v/6,v?'Вылезает за безопасную зону: '+bad.join(', '):'Всё внутри безопасной зоны','Держи важное не ближе 30 единиц к краю: при обрезке в типографии края «гуляют».')}
+ // 5 выравнивание
+ {const c=TEXTS.map(k=>[BB[k].x,BB[k].x+BB[k].w/2,BB[k].x+BB[k].w]);const pool=c.flat();let best=9;
+  const cover=ax=>c.every(es=>es.some(e=>ax.some(a=>Math.abs(a-e)<=6)));
+  outer:for(let n=1;n<=3;n++){const rec=(st,ax)=>{if(ax.length==n)return cover(ax);for(let i=st;i<pool.length;i++){if(rec(i+1,[...ax,pool[i]]))return true}return false};if(rec(0,[])){best=n;break outer}}
+  add('c5','Выравнивание',10,best<=2?1:best==3?.5:0,best<=2?'Блоки стоят на одной-двух осях':`Блоки выровнены по ${best>3?'4+':best} разным осям`,'Выбери одну ось: по центру или по левому краю. Подсказки-направляющие помогут: тащи блок, пока не появится розовая линия.')}
+ // 6 наложения
+ {const ids=[...TEXTS,'logo','qr','art'],pairs=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=ids[i],b=ids[j];if(a=='art'||b=='art'){if(a=='art'&&b=='art')continue}
+   const A=a=='art'?inset(BB.art,.14):BB[a],B=b=='art'?inset(BB.art,.14):BB[b];if(hit(A,B,3))pairs.push(`${NAMES[a]} и ${NAMES[b]}`)}
+  add('c6','Наложения',10,pairs.length==0?1:pairs.length==1?.5:0,pairs.length?'Накладываются: '+pairs.join('; '):'Блоки не мешают друг другу','Текст поверх картинки или других блоков теряет читаемость. Сдвинь блок или уменьши картинку.')}
+ // 7 шрифты
+ {const set=new Set(TEXTS.map(k=>P[k].font));add('c7','Не больше двух шрифтов',8,set.size<=2?1:set.size==3?.5:0,`Использовано шрифтов: ${set.size}`,'Два шрифта (заголовочный и текстовый) — стандарт. Больше — визуальный шум.')}
+ // 8 тон
+ {const bad=TEXTS.filter(k=>BAD_TONE.includes(P[k].font));add('c8','Тон под аудиторию',8,bad.length?0:1,bad.length?'Шрифт «'+FONTS[P[bad[0]].font].n+'» не подходит: заказчик просил современно и не по-детски':'Шрифты соответствуют тону «современно и научно»','Рукописные и «детские» шрифты не подходят старшеклассникам и научной теме.','audience')}
+ // 9 баланс
+ {let S=0,cx=0,cy=0;const w=k=>k=='art'?inset(BB.art,.14):BB[k];for(const k of [...TEXTS,'logo','qr','art']){const b=w(k),ar=b.w*b.h;S+=ar;cx+=ar*(b.x+b.w/2);cy+=ar*(b.y+b.h/2)}cx/=S;cy/=S;
+  const dx=Math.abs(cx-300),dy=Math.abs(cy-420),v=dx<=50&&dy<=110?1:dx<=90&&dy<=200?.5:0;
+  add('c9','Баланс композиции',8,v,v==1?'Визуальный вес распределён ровно':`Центр тяжести смещён ${cx<300-50?'влево':cx>350?'вправо':''}${dy>110?(cy<420?' вверх':' вниз'):''}`.trim(),'Тяжёлые блоки (картинка, крупный текст) должны уравновешивать друг друга относительно центра листа.')}
+ // 10 логотип
+ {const w=BB.logo.w;add('c10','Логотип школы заметен',6,w>=48?1:w/48,w>=48?'Логотип достаточно крупный':`Логотип ${Math.round(w)} (нужно ≥48)`,'Обязательный элемент брифа: логотип должен узнаваться, но не спорить с заголовком.','constraints')}
+ // 11 QR
+ {const w=BB.qr.w;add('c11','QR-код считывается',6,w>=90?1:w/90,w>=90?'Размер QR достаточный':`QR ${Math.round(w)} (нужно ≥90)`,'Чтобы код считался с метра, ему нужно минимум 90 единиц (около 4,5 см) и светлая подложка.','action')}
+ // 12 цвета школы
+ {const ok=[bg,P.pal.acc,P.pal.fg].some(isBlue);add('c12','Фирменный синий',5,ok?1:0,ok?'Фирменный цвет школы присутствует':'В палитре нет фирменного синего','Школьный синий должен быть в палитре: как фон или как акцент.','constraints')}
+ return out}
+const scoreOf=ch=>Math.round(ch.reduce((s,c)=>s+c.w*c.v,0)/ch.reduce((s,c)=>s+c.w,0)*100);
+
+/* ===== Игра: этапы ===== */
+const STAGES=['Бриф','Референсы','Эскиз','Цвет','Шрифты','Сборка','Печать','Защита'];
+const STAGE_H=[3,4,4,5,5,9,2,4],DEADLINE=40;
+let P=newP(),G;
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const WHO={mentor:'Лев · арт-директор',client:'Ирина Петровна · завуч'};
+const say=(k,m,t)=>`<div class="say">${ava(k,m)}<div class="bubble"><div class="who">${WHO[k]}</div>${t}</div></div>`;
+const V=h=>{$('#view').innerHTML=h};
+const head=(i,t)=>`<div class="kicker">Этап ${i+1} из 8 · ${STAGES[i]}</div><h2>${t}</h2>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sScore=i=>Math.max(0,100-25*G.err[i]);
+
+function newGame(){G={stage:-1,hours:0,err:Array(8).fill(0),known:{},asked:[],moodGood:0,edScore:0,checks:null,sat:50,pal:null};P=newP()}
+function topbar(){const s=G.stage;$('#top').innerHTML=`<div class="brand">КОНТУР<b>·</b>СТУДИЯ</div><ol class="steps" aria-label="Этапы">${STAGES.map((n,i)=>`<li class="${i<s?'done':i==s?'cur':''}" title="${n}"></li>`).join('')}</ol><span class="stepname">${s>=0&&s<8?`${s+1}/8 · ${STAGES[s]}`:''}</span><div class="clock ${G.hours>DEADLINE?'over':''}" title="Часы проекта до дедлайна"><span>Дедлайн</span><span class="meter"><i style="width:${Math.min(100,G.hours/DEADLINE*100)}%"></i></span><b>${G.hours}</b>/${DEADLINE} ч</div>`}
+function mis(i,h=1){G.err[i]++;G.hours+=h;topbar()}
+function go(i){G.stage=i;topbar();$('#app').classList.toggle('no-prev',i<0||i>7);window.scrollTo({top:0});STG[i]()}
+function prevStatic(cap,o={}){$('#prev').innerHTML=`<div class="cv static ${o.cls||''}" id="pvw">${posterSVG(P,{id:'pv',...o})}</div><div class="cap">${cap||''}</div>`}
+function confetti(n=40){const c=['#ff4f9a','#7c5cff','#ffd23f','#38d6ff','#38d98a'];for(let k=0;k<n;k++){const d=document.createElement('div');d.className='confetti';d.style.cssText=`left:${Math.random()*100}vw;background:${c[k%5]};animation-delay:${Math.random()*.8}s;border-radius:${k%3?'2px':'50%'}`;document.body.append(d);setTimeout(()=>d.remove(),3200)}}
+function finish(i,info,extra=''){G.hours+=STAGE_H[i];topbar();const e=G.err[i];
+ V(`<div class="card info"><div class="kicker">Этап ${i+1} · итоги</div><h2>${STAGES[i]}: готово</h2><div style="margin-top:10px">${say('mentor','h','Запиши в блокнот дизайнера:')}</div><div class="note mt">${info}</div>${extra}<div class="row sp mt"><span class="mut small">Время этапа: ${STAGE_H[i]} ч${e?` · ошибок: ${e} (+${e} ч на переделки)`:' · без ошибок'}</span><button class="btn pri" id="nx">${i<7?'Дальше':'Посмотреть результат'}</button></div></div>`);
+ $('#nx').onclick=()=>go(i+1);$('#nx').focus({preventScroll:true})}
+
+/* ---------- Заставка ---------- */
+function intro(){newGame();topbar();$('#app').classList.add('no-prev');
+ V(`<div class="hero">${studio()}</div><div class="card mt"><div class="kicker">Профессия: дизайнер</div><h2>Студия «Контур»: заказ на афишу</h2>
+ <p class="mut mt">Ты стажёр в дизайн-студии. Школа №7 заказала афишу фестиваля науки, а до дедлайна 40 часов. Пройди весь путь: от встречи с заказчиком до файла для типографии.</p>
+ ${say('mentor','h','Привет! Я Лев, арт-директор. Здесь не угадывают ответы: ты будешь принимать решения, а макет проверяют по тем же правилам, по которым его оценили бы в студии.')}
+ <div class="chips"><span class="chip">8 этапов</span><span class="chip">настоящий редактор</span><span class="chip">12 проверок макета</span><span class="chip">профиль навыков в конце</span></div>
+ <div class="row mt"><button class="btn pri" id="st">Начать смену</button><span class="mut small">Игра занимает 15–25 минут · 9 класс и старше</span></div></div>`);
+ $('#st').onclick=()=>go(0)}
+
+/* ---------- 1. Бриф ---------- */
+const Q=[
+ {k:'where',t:'Где повесим афишу и в каком формате?',a:'Коридор второго этажа, формат А3. Смотреть будут на перемене, с 2–3 метров.',g:1},
+ {k:'action',t:'Что должен сделать зритель, увидев афишу?',a:'Записаться на мастер-классы по QR-коду до 10 мая.',g:1},
+ {k:'audience',t:'Кто аудитория и какой нужен тон?',a:'8–11 классы и родители. Современно и по-научному, без детского стиля.',g:1},
+ {k:'constraints',t:'Есть ли обязательные элементы и фирменный стиль?',a:'Нужен логотип школы. Фирменный цвет школы — синий.',g:1},
+ {k:'fav',t:'Какой любимый цвет у директора?',a:'Бордовый. Но давайте ориентироваться на задачу, а не на вкусы.',g:0,m:'Личные вкусы — это не требование к макету. Вопрос съел минуту встречи.'},
+ {k:'cheap',t:'Можно ли сделать побыстрее и подешевле?',a:'Конечно, всем хочется! Но пока не ясно, что именно мы делаем.',g:0,m:'Сроки и цену обсуждают, когда понятна задача.'}];
+function st0(){G.asked=[];
+ V(`<div class="card">${head(0,'Встреча с заказчиком')}${say('client','n','Здравствуйте! Нам нужна афиша школьного фестиваля науки. Остальное обсудим по ходу, сделаете?')}<div class="mt">${say('mentor','t','Встреча короткая: у тебя только <b>3 вопроса</b>. Спрашивай то, без чего нельзя начинать. Ответы пригодятся дальше, а про то, что не выяснил, придётся догадываться.')}</div>
+ <div class="opts" id="qs">${shuffle(Q).map(q=>`<button class="opt" data-k="${q.k}">${q.t}</button>`).join('')}</div><div id="ans"></div><div class="row sp mt"><span class="mut small" id="qc">Осталось вопросов: 3</span></div></div>`);
+ prevStatic('Холст пока пуст: сначала нужно понять задачу',{});
+ document.querySelectorAll('#qs .opt').forEach(b=>b.onclick=()=>{if(G.asked.length>=3||b.disabled)return;const q=Q.find(x=>x.k==b.dataset.k);G.asked.push(q.k);b.disabled=true;b.classList.add(q.g?'ok':'no');
+  if(q.g)G.known[q.k]=1;else mis(0);
+  $('#ans').insertAdjacentHTML('beforeend',`<div class="note ${q.g?'good':'warn'}"><b>${q.t}</b><br>${q.a}${q.g?'':`<br><span class="mut">Лев: ${q.m} (+1 ч)</span>`}</div>`);
+  $('#qc').textContent='Осталось вопросов: '+(3-G.asked.length);
+  if(G.asked.length==3){document.querySelectorAll('#qs .opt').forEach(x=>x.disabled=true);
+   $('#ans').insertAdjacentHTML('beforeend',`<div class="row mt"><button class="btn pri" id="en">Завершить встречу</button></div>`);$('#en').onclick=()=>{
+    const gd=G.asked.filter(k=>Q.find(q=>q.k==k).g).length,miss=Q.filter(q=>q.g&&!G.known[q.k]).map(q=>q.t.replace('?',''));
+    finish(0,`<h3>Бриф</h3><p><b>Бриф</b> — это короткое описание задачи: цель, аудитория, формат, сроки, обязательные элементы. Дизайн не просто украшает, он <b>решает задачу</b>, поэтому сначала вопросы, потом эскизы.</p><h3>Что важно выяснить</h3><p>Где и как смотрят работу (<b>контекст</b>), кто зритель (<b>ЦА</b>), какое действие нужно (<b>CTA</b>, призыв к действию), какие есть ограничения.</p>${miss.length?`<h3>Ты не спросил</h3><p>${miss.join('; ')}. В проверке макета эти требования помечены «?»: ты их не знал, но заказчик ждал.</p>`:'<p>Ты выяснил всё главное. Это сильно экономит время.</p>'}<div class="chips"><span class="chip new">бриф</span><span class="chip new">ЦА</span><span class="chip new">CTA</span><span class="chip new">контекст</span></div>`)}}})}
+
+/* ---------- 2. Референсы ---------- */
+function st1(){const sel=new Set();
+ V(`<div class="card">${head(1,'Мудборд: собери настроение проекта')}${say('mentor','n','<b>Мудборд</b> — доска с примерами стиля, цвета и образов. Заказчик просил «современно, по-научному, без детского». Выбери <b>4 референса</b>, которые попадают в тон.')}
+ <div class="grid4" id="mb">${shuffle(MOOD.map((m,i)=>i)).map(i=>`<button class="tile" data-i="${i}" aria-pressed="false">${mini(i)}<span>${MOOD[i][0]}</span><b class="tick">✓</b></button>`).join('')}</div>
+ <div id="mn"></div><div class="row sp mt"><span class="mut small" id="mc">Выбрано: 0 из 4</span><button class="btn pri" id="mg" disabled>Собрать мудборд</button></div></div>`);
+ prevStatic('Холст пока пуст');
+ const upd=()=>{$('#mc').textContent=`Выбрано: ${sel.size} из 4`;$('#mg').disabled=sel.size!=4;document.querySelectorAll('#mb .tile').forEach(t=>{const on=sel.has(+t.dataset.i);t.classList.toggle('sel',on);t.setAttribute('aria-pressed',on)})};
+ document.querySelectorAll('#mb .tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;t.classList.remove('no');if(sel.has(i))sel.delete(i);else if(sel.size<4)sel.add(i);upd()});
+ $('#mg').onclick=()=>{const bad=[...sel].filter(i=>!MOOD[i][1]);
+  if(bad.length>=2){mis(1);bad.forEach(i=>{sel.delete(i);const t=document.querySelector(`#mb .tile[data-i="${i}"]`);t.classList.add('no')});upd();
+   $('#mn').innerHTML=`<div class="note bad"><b>Слишком много лишнего.</b> Эти референсы не про наш проект:<br>${bad.map(i=>`• <b>${MOOD[i][0]}</b>: ${MOOD[i][2]}`).join('<br>')}<br>Замени их (+1 ч на пересборку доски).</div>`;return}
+  G.moodGood=4-bad.length;
+  finish(1,`<h3>Референсы и стиль</h3><p><b>Референс</b> — пример, из которого берут приём, а не копируют работу целиком. Из референсов складывается <b>мудборд</b> и общее направление стиля.</p><p>Твоя доска: ${[...sel].map(i=>MOOD[i][0]).join(', ')}. ${bad.length?`<br>Одно попадание мимо: <b>${MOOD[bad[0]][0]}</b>. ${MOOD[bad[0]][2]}.`:'Все четыре в тон проекта.'}</p><h3>Зачем это нужно</h3><p>Мудборд помогает договориться с заказчиком до начала работы: «вот так» показать проще, чем описать. Профессия <b>UX-исследователя</b> во многом строится на том же: наблюдать, собирать и обосновывать выбор.</p><div class="chips"><span class="chip new">мудборд</span><span class="chip new">референс</span><span class="chip new">стилистика</span></div>`)}}
+
+/* ---------- 3. Эскиз ---------- */
+function st2(){
+ V(`<div class="card">${head(2,'Эскизы: как собрать композицию')}${say('mentor','n','Прежде чем открывать программу, дизайнеры рисуют <b>тамбнейлы</b> — мелкие быстрые эскизы. Выбери композицию, которая решит задачу брифа: название и дата видны издалека, взгляд идёт по понятному маршруту.')}
+ <div class="grid4" id="sk">${shuffle([0,1,2,3]).map((k,n)=>`<button class="tile" data-k="${k}">${sketch(k)}<span>Эскиз ${'АБВГ'[n]}</span></button>`).join('')}</div><div id="sn"></div></div>`);
+ prevStatic('Выбери эскиз, и на холсте появится черновик');
+ document.querySelectorAll('#sk .tile').forEach(t=>t.onclick=()=>{const k=+t.dataset.k,[n,d,ok]=SK[k];
+  if(!ok){mis(2);t.classList.add('no');$('#sn').innerHTML=`<div class="note bad"><b>${n}.</b> ${d}. Выбери другой.</div>`;return}
+  t.classList.add('ok');P.on=1;applyLayout(P,k);prevStatic('Черновик собран по эскизу. Пока без цвета, шрифтов и картинки');
+  document.querySelectorAll('#sk .tile').forEach(x=>x.disabled=true);
+  setTimeout(()=>finish(2,`<h3>Композиция: ${n}</h3><p>${d}.</p><h3>Инструменты композиции</h3><p><b>Сетка</b> и <b>выравнивание</b> наводят порядок. <b>Z-паттерн</b> и <b>F-паттерн</b> описывают, как взгляд читает макет: по диагонали или по левому краю. <b>Правило третей</b> помогает ставить акценты. Закон близости из гештальт-психологии: связанные блоки группируют рядом.</p><p>Черновик уже на холсте. В нём есть недочёты, и ты исправишь их в редакторе. Профессия <b>сценографа цифровых пространств</b> строится на той же композиции, только в объёме.</p><div class="chips"><span class="chip new">тамбнейл</span><span class="chip new">сетка</span><span class="chip new">Z/F-паттерн</span><span class="chip new">фокус</span></div>`),700)})}
+
+/* ---------- 4. Цвет ---------- */
+function st3(){const C={bg:null,fg:null,acc:null};let deut=0;
+ const rows=[['bg','Фон (≈60%)'],['fg','Текст (≈30%)'],['acc','Акцент (≈10%)']];
+ V(`<div class="card">${head(3,'Лаборатория цвета')}${say('mentor','n','Собери палитру афиши по правилу <b>60/30/10</b>: основной фон, цвет текста и яркий акцент. Следи за числом <b>контраста</b>: оно показывает, насколько цвета различимы.')}
+ ${rows.map(([r,n])=>`<div class="lab mt">${n}</div><div class="sw" data-r="${r}">${SW.map(([c,nm])=>`<button style="background:${c}" data-c="${c}" aria-label="${nm}" title="${nm}" aria-pressed="false"></button>`).join('')}</div>`).join('')}
+ <div class="sample" id="smp"><h3>Фестиваль науки</h3><p>Опыты, лекции и квиз для всех</p><span id="smpa" style="display:inline-block;padding:4px 12px;border-radius:8px;font-weight:800">14 мая · 12:00</span></div>
+ <div class="ratio"><div class="big" id="rt">—</div><div><div id="rtb"></div><div class="mut small">контраст текста и фона</div></div></div>
+ <div class="mt" id="cd"></div>
+ <div class="row sp mt"><button class="tgl" id="dt">Как видит дальтоник</button><button class="btn pri" id="ok">Утвердить палитру</button></div><div id="pn"></div></div>`);
+ const upd=()=>{P.pal={bg:C.bg||'#f4f1ea',fg:C.fg||'#1a1a2a',acc:C.acc||'#8a8fa8'};
+  document.querySelectorAll('.sw button').forEach(b=>{const on=C[b.parentNode.dataset.r]==b.dataset.c;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+  const s=$('#smp');s.style.background=P.pal.bg;s.style.color=P.pal.fg;s.style.filter=deut?'url(#deut)':'';$('#smpa').style.background=P.pal.acc;$('#smpa').style.color=lum(P.pal.acc)>.35?'#111':'#fff';
+  const cr=contrast(P.pal.fg,P.pal.bg),ca=contrast(P.pal.acc,P.pal.bg),all=C.bg&&C.fg&&C.acc;
+  $('#rt').textContent=C.bg&&C.fg?cr.toFixed(1)+':1':'—';$('#rtb').innerHTML=C.bg&&C.fg?`<span class="badge ${cr>=7?'ok':cr>=4.5?'ok':'no'}">${cr>=7?'AAA':cr>=4.5?'AA':'не проходит'}</span>`:'';
+  const cond=[[C.bg&&C.fg&&cr>=4.5,'Контраст текста и фона не меньше 4.5:1'],[C.bg&&C.acc&&ca>=3,'Акцент заметен на фоне (не меньше 3:1)'],[all&&C.acc!=C.fg&&C.acc!=C.bg&&C.fg!=C.bg,'Три цвета разные'],[all&&[C.bg,C.fg,C.acc].some(isBlue),'В палитре есть фирменный синий школы']];
+  $('#cd').innerHTML=cond.map(([o,t])=>`<div class="cond"><i style="color:var(${o?'--ok':'--mut'})">${o?'✔':'○'}</i><span>${t}</span></div>`).join('');
+  prevStatic('Палитра сразу применяется к афише',{cls:deut?'deut':''});return cond};
+ document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{C[b.parentNode.dataset.r]=b.dataset.c;upd()});
+ $('#dt').onclick=()=>{deut=!deut;$('#dt').classList.toggle('on',deut);upd()};
+ upd();
+ $('#ok').onclick=()=>{const c=upd();if(!(C.bg&&C.fg&&C.acc)){$('#pn').innerHTML='<div class="note warn">Выбери все три цвета.</div>';return}
+  const bad=c.filter(x=>!x[0]);if(bad.length){mis(3);$('#pn').innerHTML=`<div class="note bad"><b>Палитра не принята.</b><br>${bad.map(x=>'• '+x[1]).join('<br>')}<br>Попробуй другое сочетание (+1 ч).</div>`;return}
+  G.pal={...C};P.pal={...C};const cr=contrast(C.fg,C.bg);
+  finish(3,`<h3>Контраст</h3><p>Твоё сочетание даёт <b>${cr.toFixed(1)}:1</b>. По стандарту <b>WCAG</b> для обычного текста нужно минимум 4.5:1, для крупного 3:1. От этого зависит и доступность для людей с плохим зрением: этим занимается <b>специалист по доступности цифровых продуктов</b>.</p><h3>60 / 30 / 10</h3><p>60% — фон, 30% — второй цвет (текст, формы), 10% — акцент, который собирает внимание. Больше трёх-четырёх цветов быстро превращает макет в кашу.</p><h3>Для экрана и для бумаги</h3><p>Экран работает в <b>RGB</b> (свет), печать — в <b>CMYK</b> (краска). Яркий неоновый цвет с экрана на бумаге выглядит тусклее.</p><div class="chips"><span class="chip new">контраст WCAG</span><span class="chip new">60/30/10</span><span class="chip new">RGB / CMYK</span></div>`)}}
+
+/* ---------- 5. Шрифты ---------- */
+const PAIRS=[
+ {h:'black',b:'grot',g:1,n:'Один гротеск',d:'Плотный заголовок и спокойный текст одной гарнитуры. Надёжная схема, которую используют постоянно.'},
+ {h:'geor',b:'treb',g:1,n:'Засечки + гротеск',d:'Контраст «с засечками / без» даёт ясную иерархию, а шрифты не спорят.'},
+ {h:'script',b:'comic',g:0,n:'Два «характерных»',d:'Рукописный и «детский» шрифты не подходят старшеклассникам и научной теме, к тому же они спорят друг с другом.'},
+ {h:'impact',b:'black',g:0,n:'Два тяжёлых',d:'Оба шрифта жирные и кричащие: они конкурируют, и неясно, что главное.'},
+ {h:'treb',b:'verd',g:0,n:'Почти одинаковые',d:'Два похожих, но разных шрифта выглядят как случайная ошибка, а не как осознанный контраст.'},
+ {h:'mono',b:'geor',g:0,n:'Моно + антиква',d:'Оба шрифта слишком «с характером»: вместе они спорят, а мелкий текст читается тяжело.'}];
+function st4(){let pr=null;
+ V(`<div class="card">${head(4,'Типографика')}${say('mentor','n','Часть 1. Подбери <b>шрифтовую пару</b>: заголовочный шрифт и текстовый. Они должны работать вместе, но чётко отличаться.')}
+ <div class="pairs" id="pr">${shuffle(PAIRS).map((p,i)=>`<button class="pair" data-n="${PAIRS.indexOf(p)}"><div class="h" style="font-family:${FONTS[p.h].css};font-weight:${FONTS[p.h].w}">Фестиваль науки</div><div class="b" style="font-family:${FONTS[p.b].css}">Опыты, лекции и квиз для всех. Записывайтесь по QR-коду.</div><em>${FONTS[p.h].n} + ${FONTS[p.b].n}</em></button>`).join('')}</div><div id="pn"></div></div>
+ <div id="part2"></div>`);
+ prevStatic('Шрифты применятся к афише после утверждения');
+ document.querySelectorAll('#pr .pair').forEach(b=>b.onclick=()=>{const p=PAIRS[+b.dataset.n];
+  if(!p.g){mis(4);b.classList.add('no');$('#pn').innerHTML=`<div class="note bad"><b>${p.n}.</b> ${p.d} (+1 ч)</div>`;return}
+  pr=p;b.classList.add('ok');document.querySelectorAll('#pr .pair').forEach(x=>x.disabled=true);$('#pn').innerHTML=`<div class="note good"><b>${p.n}.</b> ${p.d}</div>`;part2()});
+ function part2(){let lh=1.0,tr=.1;
+  $('#part2').innerHTML=`<div class="card">${say('mentor','n','Часть 2. Настрой <b>интерлиньяж</b> (расстояние между строками) и <b>трекинг</b> (расстояние между буквами), чтобы текст читался без усилий.')}
+  <div class="para" id="pa" style="font-family:${FONTS[pr.b].css}">Фестиваль науки пройдёт в актовом зале школы. Вас ждут опыты с жидким азотом, лекции студентов-физиков и командный квиз. Участие бесплатное, нужно только зарегистрироваться.</div>
+  <div class="slide"><label for="sl">Интерлиньяж</label><input type="range" id="sl" min="1" max="2" step=".05" value="${lh}"><output id="sl2">×1.00</output></div>
+  <div class="slide"><label for="st">Трекинг</label><input type="range" id="st" min="-.05" max=".15" step=".01" value="${tr}"><output id="st2">+0.10</output></div>
+  <div id="sm" class="note"></div><div class="row mt"><button class="btn pri" id="pk">Утвердить типографику</button></div><div id="pn2"></div></div>`;
+  const u=()=>{$('#pa').style.lineHeight=lh;$('#pa').style.letterSpacing=tr+'em';$('#sl2').textContent='×'+lh.toFixed(2);$('#st2').textContent=(tr>=0?'+':'')+tr.toFixed(2);
+   const a=lh<1.3?'строки слипаются':lh>1.6?'строки разъезжаются':'интерлиньяж комфортный',b=tr<-.01?'буквы тесно жмутся':tr>.04?'буквы разрежены, слова распадаются':'трекинг нейтральный';$('#sm').innerHTML=`<b>Сейчас:</b> ${a}; ${b}.`};
+  $('#sl').oninput=e=>{lh=+e.target.value;u()};$('#st').oninput=e=>{tr=+e.target.value;u()};u();$('#part2').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#pk').onclick=()=>{const bl=lh<1.3||lh>1.6,bt=tr<-.01||tr>.04;if(bl||bt){mis(4);$('#pn2').innerHTML=`<div class="note bad"><b>Читается плохо.</b> ${bl?'Подбери интерлиньяж: для текста комфортно 120–160% от размера букв. ':''}${bt?'Трекинг обычного текста близок к нулю. ':''}(+1 ч)</div>`;return}
+   P.headFont=pr.h;P.bodyFont=pr.b;P.lh=lh;P.tr=tr;applyLayout(P,P.layout);
+   finish(4,`<h3>Шрифтовая пара</h3><p>${pr.d}</p><h3>Настройки текста</h3><p><b>Интерлиньяж</b> обычно 120–160% от <b>кегля</b> (размера шрифта). <b>Трекинг</b> меняют осторожно: для крупных заголовков его уменьшают, для мелкого текста слегка увеличивают. Ещё есть <b>кернинг</b> — расстояние внутри конкретной пары букв.</p><p>Размеры в макете выстраивают по <b>модульной шкале</b> (например, каждый следующий уровень в 1,5 раза крупнее). Так получается иерархия, а не хаос. Работа с шрифтом и макетом — основа профессии <b>дизайнера упаковки</b>.</p><div class="chips"><span class="chip new">кегль</span><span class="chip new">интерлиньяж</span><span class="chip new">трекинг / кернинг</span><span class="chip new">гротеск и антиква</span></div>`)}}}
+
+/* ---------- 6. Сборка (редактор) ---------- */
+let SEL='title',DRAG=null,GUIDES=[],TG={grid:1,blur:0,deut:0},CH=[],CK=null,SUBOK=false;
+const NOTE={where:'Коридор, формат А3, смотрят с 2–3 метров',action:'Нужно записаться по QR-коду до 10 мая',audience:'8–11 классы и родители; тон современный, не детский',constraints:'Нужен логотип школы; фирменный цвет — синий'};
+const COLS=[['fg','Текст'],['acc','Акцент'],['w','Белый'],['k','Чёрный']];
+function st5(){if(!P.art.id)P.art.id='atom';SEL='title';TG={grid:1,blur:0,deut:0};CK=null;
+ const kn=Object.keys(NOTE).filter(k=>G.known[k]),unk=Object.keys(NOTE).length-kn.length;
+ V(`<div class="card">${head(5,'Сборка макета')}${say('mentor','n','Это <b>черновик</b>, и в нём есть недочёты. Тяни блоки на афише справа, меняй размер, шрифт и цвет ниже. Проверка подскажет, что исправить. Чтобы отправить макет, нужно набрать <b>85+ баллов</b>, а текст обязан читаться.')}
+  <div class="note mt"><b>Заметки со встречи:</b><br>${kn.map(k=>'• '+NOTE[k]).join('<br>')||'—'}${unk?`<br><span class="mut">Не уточнено на встрече: ${unk}. В проверке эти требования отмечены «?».</span>`:''}</div></div>
+  <div class="card"><div class="lab">Элементы афиши</div><div class="layers" id="layers"></div><div class="insp mt" id="insp"></div></div>
+  <div class="card"><div class="score"><div class="ring" id="ring"></div><div><b id="sct" style="font-size:17px"></b><div class="mut small" id="scs"></div></div></div><div class="checks" id="checks"></div><div id="ckd"></div>
+  <div class="row mt"><button class="btn pri" id="sbm" disabled>Отправить на согласование</button><button class="btn sm" id="rst">Сбросить к черновику</button></div></div>`);
+ $('#prev').innerHTML=`<div class="tools"><button class="tgl on" id="tg">Сетка и поля</button><button class="tgl" id="tb" title="Проверка иерархии: прищурься">Прищуриться</button><button class="tgl" id="td">Дальтоник</button></div><div class="cv" id="cvw" tabindex="0" aria-label="Холст афиши. Стрелки двигают выбранный элемент"></div><div class="cap">Тяни блоки · розовые линии — привязка · стрелки двигают выбранный блок (Shift — на 10)</div>`;
+ const cv=$('#cvw');
+ $('#tg').onclick=e=>{TG.grid=!TG.grid;e.target.classList.toggle('on',TG.grid);drawEd()};
+ $('#tb').onclick=e=>{TG.blur=!TG.blur;e.target.classList.toggle('on',TG.blur);cv.classList.toggle('blur',TG.blur)};
+ $('#td').onclick=e=>{TG.deut=!TG.deut;e.target.classList.toggle('on',TG.deut);cv.classList.toggle('deut',TG.deut)};
+ $('#rst').onclick=()=>{applyLayout(P,P.layout);P.title.c='fg';P.title.c2='acc';P.sub.c='fg';P.date.c='acc';P.place.c='fg';P.art.id='atom';SEL='title';drawEd(true)};
+ const pt=e=>{const s=cv.querySelector('svg'),m=s.getScreenCTM().inverse(),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m);return {x:q.x,y:q.y}};
+ cv.onpointerdown=e=>{const id=e.target.dataset&&e.target.dataset.el;if(!id)return;e.preventDefault();SEL=id;const p=pt(e);DRAG={id,sx:p.x,sy:p.y,ox:P[id].x,oy:P[id].y,bb:{...BB[id]}};cv.setPointerCapture(e.pointerId);cv.focus({preventScroll:true});drawEd(true)};
+ cv.onpointermove=e=>{if(!DRAG)return;const p=pt(e);let dx=p.x-DRAG.sx,dy=p.y-DRAG.sy;GUIDES=[];const b=DRAG.bb,xs=[30,300,570],ys=[30,420,810];
+  for(const k of [...TEXTS,'logo','qr']){if(k==DRAG.id)continue;const o=BB[k];xs.push(o.x,o.x+o.w/2,o.x+o.w);ys.push(o.y,o.y+o.h/2,o.y+o.h)}
+  const best=(c,ts)=>{let r=null;for(const v of c)for(const t of ts){const d=t-v;if(Math.abs(d)<=6&&(!r||Math.abs(d)<Math.abs(r.d)))r={d,t}}return r};
+  const bx=best([b.x+dx,b.x+dx+b.w/2,b.x+dx+b.w],xs),by=best([b.y+dy,b.y+dy+b.h/2,b.y+dy+b.h],ys);
+  if(bx){dx+=bx.d;GUIDES.push({x:bx.t})}if(by){dy+=by.d;GUIDES.push({y:by.t})}
+  P[DRAG.id].x=Math.round(DRAG.ox+dx);P[DRAG.id].y=Math.round(DRAG.oy+dy);drawEd(false)};
+ const end=()=>{if(DRAG){DRAG=null;GUIDES=[];drawEd(false)}};cv.onpointerup=end;cv.onpointercancel=end;
+ cv.onkeydown=e=>{const st=e.shiftKey?10:2,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(!m)return;e.preventDefault();P[SEL].x+=m[0];P[SEL].y+=m[1];drawEd(false)};
+ $('#sbm').onclick=()=>{if($('#sbm').disabled)return;G.edScore=scoreOf(CH);G.checks=CH.map(c=>({id:c.id,v:c.v}));
+  const weak=CH.filter(c=>c.v<1);
+  finish(5,`<h3>Итог по макету: ${G.edScore} из 100</h3><p>Макет принят. ${weak.length?`Что ещё можно улучшить: ${weak.map(c=>c.name.toLowerCase()).join(', ')}.`:'Все проверки пройдены.'}</p><h3>Как это работает в студии</h3><p>Дизайнеры используют <b>сетку</b> и <b>направляющие</b>, проверяют <b>иерархию</b> прищуриванием, а доступность — режимами для дальтоников. <b>Баланс</b> и <b>выравнивание</b> — это то, что отличает аккуратный макет от случайного.</p><div class="chips"><span class="chip new">сетка</span><span class="chip new">выравнивание</span><span class="chip new">визуальный вес</span><span class="chip new">доступность</span></div>`)};
+ drawEd(true)}
+
+function drawEd(full){const cv=$('#cvw');cv.innerHTML=posterSVG(P,{mode:'edit',grid:TG.grid});const svg=cv.querySelector('svg');measure(svg);
+ let o='<g id="ov">';for(const k of ['art','qr','logo',...TEXTS]){const b=BB[k];o+=`<rect class="hit" data-el="${k}" x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}"/>`}
+ const s=BB[SEL];o+=`<rect class="selbox" x="${s.x-5}" y="${s.y-5}" width="${s.w+10}" height="${s.h+10}" rx="4"/>`;
+ for(const g of GUIDES)o+=g.x!=null?`<line class="guide" x1="${g.x}" y1="-10" x2="${g.x}" y2="850"/>`:`<line class="guide" x1="-10" y1="${g.y}" x2="610" y2="${g.y}"/>`;
+ svg.insertAdjacentHTML('beforeend',o+'</g>');
+ if(full){layers();inspector()}updChecks()}
+function layers(){$('#layers').innerHTML=['title','sub','date','place','art','logo','qr'].map(k=>`<button data-k="${k}" class="${k==SEL?'sel':''}">${NAMES[k]}</button>`).join('');
+ document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>{SEL=b.dataset.k;drawEd(true)})}
+function inspector(){const id=SEL,e=P[id],el=$('#insp');let h='';
+ const sl=(i,l,min,max,st,v,fmt)=>`<div class="fld"><label for="${i}">${l}</label><input id="${i}" type="range" min="${min}" max="${max}" step="${st}" value="${v}"><output id="o_${i}">${fmt(v)}</output></div>`;
+ if(TEXTS.includes(id)){const cur=id=='title'&&e.c2&&e.c2!=e.c?'duo':e.c;
+  h+=sl('i_size','Размер',14,120,1,e.size,v=>v);
+  h+=`<div class="fld"><label for="i_font">Шрифт</label><select id="i_font">${Object.entries(FONTS).map(([k,f])=>`<option value="${k}" ${e.font==k?'selected':''}>${f.n} · ${f.tag}</option>`).join('')}</select><span></span></div>`;
+  h+=`<div class="fld"><label>Цвет</label><div class="sw s" id="i_col">${[...COLS,...(id=='title'?[['duo','Два цвета']]:[])].map(([c,n])=>`<button data-c="${c}" class="${cur==c?'sel':''}" aria-label="${n}" title="${n}" style="background:${c=='duo'?`linear-gradient(135deg,${colOf('fg',P.pal)} 50%,${colOf('acc',P.pal)} 50%)`:colOf(c,P.pal)}"></button>`).join('')}</div><span></span></div>`;
+  h+=`<div class="fld"><label>Выравнивание</label><div class="seg" id="i_al">${[['l','По левому'],['c','По центру'],['r','По правому']].map(([a,n])=>`<button data-a="${a}" class="${e.al==a?'sel':''}">${n}</button>`).join('')}</div><span></span></div>`}
+ else if(id=='art'){h+=`<div class="fld"><label>Картинка</label><div class="arts" id="i_art">${ART.map(([k,n])=>`<button data-a="${k}" class="${e.id==k?'sel':''}" aria-label="${n}" title="${n}"><svg viewBox="-170 -170 340 340">${artSVG(k,P.pal.acc,P.pal.fg,uid())}</svg></button>`).join('')}</div><span></span></div>`+sl('i_sc','Масштаб',.4,1.5,.02,e.s,v=>Math.round(v*100)+'%')}
+ else h+=sl('i_sc','Масштаб',.4,2,.02,e.s,v=>Math.round(v*100)+'%');
+ el.innerHTML=h;
+ const q=s=>el.querySelector(s);
+ if(q('#i_size'))q('#i_size').oninput=ev=>{e.size=+ev.target.value;q('#o_i_size').textContent=e.size;drawEd(false)};
+ if(q('#i_font'))q('#i_font').onchange=ev=>{e.font=ev.target.value;drawEd(false)};
+ if(q('#i_col'))q('#i_col').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(id=='title'){if(c=='duo'){e.c='fg';e.c2='acc'}else{e.c=c;e.c2=c}}else e.c=c;drawEd(true)});
+ if(q('#i_al'))q('#i_al').querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a,bb=BB[id];e.x=Math.round(a=='l'?bb.x:a=='r'?bb.x+bb.w:bb.x+bb.w/2);e.al=a;drawEd(true)});
+ if(q('#i_art'))q('#i_art').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.id=b.dataset.a;drawEd(true)});
+ if(q('#i_sc'))q('#i_sc').oninput=ev=>{e.s=+ev.target.value;q('#o_i_sc').textContent=Math.round(e.s*100)+'%';drawEd(false)}}
+function updChecks(){CH=runChecks(P,G.known);const sc=scoreOf(CH),col=sc>=85?'#38d98a':sc>=50?'#ffb020':'#ff5a6e';
+ $('#ring').innerHTML=`<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="#2a2e5e" stroke-width="9"/><circle cx="43" cy="43" r="36" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${sc/100*226} 226" transform="rotate(-90 43 43)"/><text x="43" y="52" text-anchor="middle">${sc}</text></svg>`;
+ const c1=CH.find(c=>c.id=='c1');SUBOK=sc>=85&&c1.v>=1;
+ $('#sct').textContent=SUBOK?'Макет можно отправлять':'Макет пока не готов';$('#scs').textContent=sc<85?`Нужно набрать 85, сейчас ${sc}`:c1.v<1?'Текст должен читаться: исправь контраст':'Можно отправить сейчас или улучшить ещё';
+ $('#sbm').disabled=!SUBOK;
+ $('#checks').innerHTML=CH.map(c=>`<button class="chk ${c.v>=1?'ok':c.v>=.5?'mid':'bad'} ${CK==c.id?'sel':''}" data-c="${c.id}"><span class="s">${c.v>=1?'✓':c.v>=.5?'~':'✕'}</span><span>${c.name}${c.q?' <span class="q">?</span>':''}</span><span class="mut small">${Math.round(c.v*c.w)}/${c.w}</span></button>`).join('');
+ document.querySelectorAll('#checks .chk').forEach(b=>b.onclick=()=>{CK=CK==b.dataset.c?null:b.dataset.c;updChecks()});
+ const d=CH.find(c=>c.id==CK);$('#ckd').innerHTML=d?`<div class="note ${d.v>=1?'good':d.v>=.5?'warn':'bad'}"><b>${d.name}.</b> ${d.msg}${d.v<1&&d.tip?`<br><span class="mut">${d.tip}</span>`:''}${d.q?'<br><span class="mut">«?»: ты не уточнил это на встрече, но заказчик ждал.</span>':''}</div>`:'<div class="cap" style="text-align:left">Нажми на проверку, чтобы увидеть подсказку</div>'}
+
+/* ---------- 7. Печать ---------- */
+function st6(){const X={fmt:'A4',col:'RGB',dpi:72,bleed:0,font:'none',file:'PNG'};
+ const D=[['fmt','Формат листа',[['A4','A4'],['A3','A3'],['SQ','1080×1080 px']],'Размер листа определяется заказом'],['col','Цветовой режим',[['RGB','RGB'],['CMYK','CMYK']],'RGB — свет экрана, CMYK — краска печати'],['dpi','Разрешение',[[72,'72 dpi'],[150,'150 dpi'],[300,'300 dpi']],'dpi — точек на дюйм'],['bleed','Вылеты',[[0,'0 мм'],[3,'3 мм'],[10,'10 мм']],'Фон за линией реза'],['font','Шрифты',[['none','Не встраивать'],['embed','Встроить или в кривые']],'Что произойдёт на чужом компьютере'],['file','Тип файла',[['PNG','PNG'],['JPG','JPG'],['PDF','PDF (для печати)']],'']];
+ V(`<div class="card">${head(6,'Препресс: подготовка к печати')}${say('mentor','n','Макет утверждён, но типография принимает файл только в определённом виде. Настрой <b>экспорт</b> так, чтобы тираж не пришлось печатать заново. Параметры справа сразу показываются на превью.')}
+ <div class="xp mt">${D.map(([k,n,o,h])=>`<div class="g"><div class="lab">${n}${h?` <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ${h}</span>`:''}</div><div class="seg" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}" class="${X[k]==v?'sel':''}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="row mt"><button class="btn pri" id="sd">Отправить в типографию</button></div><div class="report" id="rp"></div></div>`);
+ const draw=()=>{const b=X.bleed*MM,pad=b+26;prevStatic(`Превью экспорта: ${X.fmt=='SQ'?'1080×1080':X.fmt}, ${X.col}, ${X.dpi} dpi${X.bleed?`, вылеты ${X.bleed} мм (розовая рамка), метки реза`:', без вылетов'}`,{vb:`${-pad} ${-pad} ${600+2*pad} ${840+2*pad}`,bleed:X.bleed,marks:1});
+  $('#pvw').style.filter=X.col=='CMYK'?'saturate(.82) brightness(.97)':'';$('#pvw').style.background='#fff'};
+ document.querySelectorAll('.xp .seg button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;X[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));draw()});
+ draw();
+ $('#sd').onclick=()=>{const R=[[X.fmt=='A3','Формат','Заказ на А3: файл другого размера придётся масштабировать, и пропорции или чёткость пострадают.'],[X.col=='CMYK','Цвет','Типография печатает CMYK. Из RGB цвета конвертируются автоматически и могут заметно потускнеть.'],[X.dpi>=300,'Разрешение','Для печати нужно 300 dpi. При меньшем разрешении на бумаге будут видны пиксели.'],[X.bleed==3,'Вылеты',X.bleed==0?'Без вылетов после обрезки по краю может остаться белая полоска.':'Стандарт — 3 мм. Больше вылет — лишний расход.'],[X.font=='embed','Шрифты','Не встроенные шрифты на компьютере типографии подменятся, и вёрстка поедет.'],[X.file=='PDF','Файл','Для печати отдают PDF: он хранит шрифты, вектор и цвета. PNG/JPG — для экрана.']];
+  const bad=R.filter(r=>!r[0]);$('#rp').innerHTML=R.map(([o,n,t])=>`<div class="rep ${o?'ok':''}"><b>${n}:</b> ${o?'подходит':t}</div>`).join('');
+  if(bad.length){mis(6);$('#rp').insertAdjacentHTML('beforeend',`<div class="note bad">Типография вернула файл: проблем ${bad.length}. Исправь и отправь ещё раз (+1 ч).</div>`);return}
+  finish(6,`<h3>Препресс</h3><p>Ты подготовил файл правильно: <b>PDF, CMYK, 300 dpi, вылеты 3 мм</b>, шрифты встроены.</p><p><b>Вылеты</b> — фон и картинка, выходящие за линию реза. Резак типографии работает с погрешностью, и без вылетов по краю мог бы остаться белый ободок. Важный текст держат внутри <b>безопасной зоны</b>.</p><p>Разбираться в форматах и технических требованиях площадок нужно и <b>моушн-дизайнеру</b>: каждая платформа ждёт свой формат, размер и цветовой профиль.</p><div class="chips"><span class="chip new">CMYK</span><span class="chip new">300 dpi</span><span class="chip new">вылеты</span><span class="chip new">PDF/X</span></div>`)}}
+
+/* ---------- 8. Защита перед заказчиком ---------- */
+const RD=[
+ {t:'Макет хороший, но логотип школы маленький. Сделайте его раза в два больше, чтобы все видели!',m:'t',o:[
+  {t:'Сделаю как просите: клиент всегда прав.',d:-5,r:'Хорошо, спасибо… хотя название фестиваля теперь как будто потерялось.',c:'Лев: после увеличения логотип спорит с заголовком. Иерархия сломана, а ты это не объяснил.'},
+  {t:'Покажу два варианта: чуть крупнее и как есть. Объясню, что название фестиваля должно остаться главным.',d:25,r:'Давайте второй вариант, теперь понятно, почему.',c:'Лев: правильно. Решение подкреплено аргументом и выбором.'},
+  {t:'Нет, логотип остаётся. Это решение дизайнера.',d:-15,r:'Странно… я всё-таки заказчик.',c:'Лев: убедить, а не запретить. Иначе заказчик закрывается.'}]},
+ {t:'А можно добавить ещё фотографии с прошлого года, расписание всех мастер-классов и все цвета радуги, чтобы поярче?',m:'w',o:[
+  {t:'Спрошу, какое главное действие нужно от зрителя, и предложу вынести расписание на сайт по QR-коду.',d:25,r:'Точно, главное — чтобы записались. Расписание тогда на сайт!',c:'Лев: ты вернул разговор к цели из брифа. Это сильный приём.'},
+  {t:'Добавлю всё, раз просите.',d:-10,r:'Ой, получилась каша. Давайте уберём половину…',c:'Лев: перегруженный макет не работает, и вы потеряли ещё день.'},
+  {t:'Это безвкусица, я так делать не буду.',d:-15,r:'Грубовато. Я же просто предложила.',c:'Лев: оценка вкуса — не аргумент. Нужен довод через цель и аудиторию.'}]},
+ {t:'Печать нужна уже завтра, а бюджет ограничен. Можно как-нибудь быстрее и дешевле?',m:'t',o:[
+  {t:'Предложу варианты: меньший тираж или бумага попроще. Но 300 dpi и вылеты оставлю, чтобы не потерять качество.',d:25,r:'Давайте меньший тираж на хорошей бумаге, остальное допечатаем.',c:'Лев: ты предложил компромисс и не пожертвовал качеством, где это критично.'},
+  {t:'Отправлю в печать как есть, без проверки файла.',d:-15,r:'Быстро! Но вдруг там что-то не так?',c:'Лев: экономия на проверке — самая дорогая экономия.'},
+  {t:'Быстро и дёшево не бывает.',d:-10,r:'Понятно… тогда поищем другую студию.',c:'Лев: «нет» без альтернативы теряет клиента. Предложи варианты.'}]}];
+function st7(){let r=0;
+ const show=()=>{const q=RD[r];
+  V(`<div class="card">${head(7,'Защита перед заказчиком')}<div class="meterbar"><i style="width:${G.sat}%"></i></div><div class="mut small">Доверие заказчика: ${G.sat}%</div><div class="mt">${say('client',q.m,q.t)}</div><div class="mut small mt">Реплика ${r+1} из ${RD.length}. Как ответишь?</div>
+  <div class="opts" id="ro">${shuffle(q.o).map((o,i)=>`<button class="opt" data-i="${q.o.indexOf(o)}">${o.t}</button>`).join('')}</div><div id="rr"></div></div>`);
+  prevStatic('Афиша, которую ты защищаешь');
+  document.querySelectorAll('#ro .opt').forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i];document.querySelectorAll('#ro .opt').forEach(x=>x.disabled=true);b.classList.add(o.d>0?'ok':'no');
+   G.sat=clamp(G.sat+o.d,0,100);if(o.d<0)G.err[7]++;
+   $('#rr').innerHTML=`<div class="mt">${say('client',o.d>0?'h':'t',o.r)}</div><div class="note ${o.d>0?'good':'bad'}">${o.c}</div><div class="row mt"><button class="btn pri" id="rn">${r<RD.length-1?'Дальше':'Завершить'}</button></div>`;
+   const m=document.querySelector('.meterbar i');m.style.width=G.sat+'%';
+   $('#rn').onclick=()=>{r++;if(r<RD.length)show();else{G.sat=clamp(G.sat,0,100);
+    finish(7,`<h3>Работа с заказчиком</h3><p>Доверие заказчика в конце: <b>${G.sat}%</b>. Дизайнер не просто рисует: он <b>слушает</b>, превращает пожелания в задачи, <b>аргументирует</b> решения через цель и аудиторию, предлагает варианты и защищает качество там, где оно критично.</p><p>Эти навыки называют <b>коммуникацией с заказчиком</b>. Они особенно важны <b>дизайнеру впечатлений</b>, ведь он проектирует опыт людей и постоянно согласует идеи с командой.</p><div class="chips"><span class="chip new">аргументация</span><span class="chip new">компромисс</span><span class="chip new">обратная связь</span></div>`)}}})};
+ show()}
+
+/* ---------- Финал ---------- */
+function radar(v,labels){const cx=130,cy=120,R=80,pt=(i,k)=>{const a=(-90+i*60)*Math.PI/180;return [cx+R*k*Math.cos(a),cy+R*k*Math.sin(a)]};
+ let s=`<svg viewBox="-24 0 308 240" role="img" aria-label="Радар навыков">`;
+ for(const k of [.25,.5,.75,1])s+=`<polygon points="${v.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#31366e" stroke-width="1"/>`;
+ v.forEach((_,i)=>{const [x,y]=pt(i,1);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#31366e"/>`});
+ s+=`<polygon points="${v.map((x,i)=>pt(i,x/100).join(',')).join(' ')}" fill="#7c5cff55" stroke="#ff4f9a" stroke-width="2.5" stroke-linejoin="round"/>`;
+ v.forEach((x,i)=>{const [a,b]=pt(i,x/100);s+=`<circle cx="${a}" cy="${b}" r="4" fill="#ff4f9a"/>`;const [lx,ly]=pt(i,1.3);s+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#d8dcff" font-family="Segoe UI,Arial,sans-serif">${labels[i]}</text>`});
+ return s+'</svg>'}
+const PROF={an:['UX-исследователь','изучает, как люди пользуются продуктами, и превращает наблюдения в решения'],col:['Иллюстратор научной фантастики','работает с цветом, светом и образами, которых ещё не существует'],typ:['Дизайнер упаковки','соединяет шрифт, форму и материал в вещь, которую хочется взять в руки'],comp:['Сценограф цифровых пространств','строит композицию уже не на листе, а в виртуальном пространстве'],tech:['Моушн-дизайнер','знает требования площадок к форматам и оживляет графику'],comm:['Дизайнер впечатлений','проектирует опыт людей и умеет договариваться с командой и заказчиком']};
+function final(){G.stage=8;topbar();$('#app').classList.add('no-prev');confetti(60);
+ const ck=id=>{const c=(G.checks||[]).find(x=>x.id==id);return c?c.v:0},av=(...a)=>a.reduce((s,x)=>s+ck(x),0)/a.length*100;
+ const sk={an:Math.round(.6*(G.asked.filter(k=>Q.find(q=>q.k==k).g).length/3*100)+.4*(G.moodGood/4*100)),
+  col:Math.round(.35*sScore(3)+.65*av('c1','c12')),typ:Math.round(.35*sScore(4)+.65*av('c2','c3','c7','c8')),comp:Math.round(.3*sScore(2)+.7*av('c4','c5','c6','c9')),tech:Math.round(.8*sScore(6)+.2*av('c11','c10')),comm:G.sat};
+ const keys=['an','col','typ','comp','tech','comm'],names={an:'Аналитика',col:'Цвет',typ:'Типографика',comp:'Композиция',tech:'Технологии',comm:'Коммуникация'};
+ const avg=Math.round(keys.reduce((s,k)=>s+sk[k],0)/6),tops=[...keys].sort((a,b)=>sk[b]-sk[a]).slice(0,2),over=G.hours>DEADLINE;
+ const grade=avg>=85?['Уверенный дизайнер','Ты готов к реальному проекту: решения обоснованы, макет собран технично.']:avg>=70?['Джуниор-дизайнер','Основа есть: ты понимаешь, как устроен хороший макет. Дальше нужна практика.']:avg>=50?['Стажёр','Хорошее начало. Ты уже видишь, на чём строится профессия, и знаешь, что подтянуть.']:['Новичок','Дизайн — это навык, он растёт с практикой. Попробуй пройти ещё раз и сравни результат.'];
+ V(`<div class="fin"><div class="card"><div class="kicker">Твоя афиша</div><div class="cv static" id="fp" style="max-width:420px;margin:auto">${posterSVG(P,{id:'fx'})}</div><div class="row mt" style="justify-content:center"><button class="btn pri" id="dl">Скачать афишу (PNG)</button></div><div class="cap" id="dlm"></div></div>
+ <div class="card"><div class="kicker">Результат смены</div><h2>${grade[0]} · ${avg} из 100</h2><p class="mut mt">${grade[1]}</p>
+ <div class="mt">${radar(keys.map(k=>sk[k]),keys.map(k=>names[k]))}</div>
+ ${keys.map(k=>`<div class="skill"><span>${names[k]}</span><div class="bar"><i style="width:${sk[k]}%"></i></div><b>${sk[k]}</b></div>`).join('')}
+ <div class="note ${over?'warn':'good'} mt"><b>Сроки:</b> ${G.hours} ч из ${DEADLINE}. ${over?'Дедлайн сорван: переделки съели время. В студии это обсуждают заранее.':'Ты уложился в дедлайн.'}</div></div></div>
+ <div class="card mt"><div class="kicker">Куда это ведёт</div><h2>Твои сильные стороны и профессии</h2><p class="mut">Сильнее всего у тебя получились: <b>${names[tops[0]]}</b> и <b>${names[tops[1]]}</b>. Похожими навыками пользуются эти специалисты. Загляни в каталог PROFIUM и прочитай подробнее.</p>
+ ${tops.map(k=>`<div class="prof"><b>${PROF[k][0]}</b><br><span class="mut">${PROF[k][1]}</span></div>`).join('')}
+ <p class="mut small mt">Игра показывает лишь часть профессии: настоящий дизайнер ещё работает с командой, учится новым программам и годами собирает портфолио. Это не диагноз и не приговор, а повод попробовать и проверить, нравится ли тебе такая работа.</p>
+ <div class="row mt"><button class="btn pri" id="again">Пройти заново</button></div></div>`);
+ $('#again').onclick=intro;
+ $('#dl').onclick=()=>{try{let s=posterSVG(P,{id:'ex',vb:'0 0 600 840'}).replace('<svg ','<svg width="1200" height="1680" ');const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=1680;c.getContext('2d').drawImage(img,0,0,1200,1680);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='afisha-festival-nauki.png';a.click();$('#dlm').textContent='Файл сохранён'},'image/png')};img.onerror=()=>{$('#dlm').textContent='Не удалось создать файл в этом браузере'};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}catch(e){$('#dlm').textContent='Не удалось создать файл в этом браузере'}}}
+
+const STG=[st0,st1,st2,st3,st4,st5,st6,st7,final];
+intro();
+
+
+</script></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Миссия: Робот — PROFIUM</title>
+<style>
+:root{--ink:#202b3d;--muted:#6e7a8d;--line:#dce4ee;--blue:#3f6eaa;--cyan:#cceef0;--paper:#f5f8fc}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#f3f8fc,#f7f5ff);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}.brand{font-weight:900;letter-spacing:.12em;color:var(--blue)}.tag{font-size:12px;padding:7px 12px;border:1px solid var(--line);background:white;border-radius:99px;color:var(--muted)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;box-shadow:0 14px 45px #233d5b0b}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--blue);font-weight:900}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.02;margin:12px 0}.hero p{color:var(--muted);max-width:600px}.bot{min-height:210px;border-radius:22px;background:linear-gradient(135deg,#dceef5,#e6e3fa);display:grid;place-items:center;font-size:100px}
+.panel{margin-top:22px;background:white;border:1px solid var(--line);border-radius:24px;padding:24px}.progress{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.pill{font-size:12px;background:#f0f4f9;color:var(--muted);border-radius:99px;padding:7px 11px}.pill.active{background:#dcebf8;color:#315d91;font-weight:800}
+h2{font-size:24px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 18px}.mission{padding:15px 17px;border-radius:15px;background:#eef6fb;border-left:4px solid #6b9bc6;margin:16px 0}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.option{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.option:hover{border-color:#6b9bc6;transform:translateY(-2px)}.option.selected{border:2px solid var(--blue);background:#f3f8fd}.option .emoji{font-size:28px;display:block;margin-bottom:7px}.option small{display:block;color:var(--muted);margin-top:4px}
+button.primary,button.secondary{border:0;border-radius:13px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf2f7;color:#42536b}.primary:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.robot-build{display:grid;grid-template-columns:.8fr 1.2fr;gap:18px;align-items:start}.robot-card{background:linear-gradient(160deg,#e5f2f7,#eeebfb);border-radius:20px;min-height:250px;display:grid;place-items:center;text-align:center;padding:18px}.robot-icon{font-size:82px}.robot-label{font-weight:800}.parts{display:grid;gap:10px}.part{padding:13px;border:1px solid var(--line);border-radius:14px;display:flex;gap:10px;align-items:center}.part input{accent-color:var(--blue);width:18px;height:18px}.part b{display:block}.part small{color:var(--muted)}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:16px;background:#eef7f2}.feedback.show{display:block}.feedback strong{display:block;margin-bottom:5px}
+@media(max-width:720px){.hero,.robot-build{grid-template-columns:1fr}.bot{min-height:130px;font-size:70px}.options{grid-template-columns:1fr}.panel{padding:18px}.hero{padding:22px}}
+</style></head><body><main>
+<div class="top"><div class="brand">PROFIUM</div><div class="tag">Профориентационная игра · Инженерия</div></div>
+<section class="hero"><div><div class="eyebrow">ТВОЯ ТЕХНИЧЕСКАЯ ПРОФПРОБА</div><h1>Миссия:<br><span style="color:#4d83b9">Робот.</span></h1><p>Ты — инженер-робототехник в команде, которая разрабатывает помощника для исследовательской станции. Собери подходящего робота и проверь, справится ли он с задачами.</p></div><div class="bot">🤖</div></section>
+<section class="panel"><div class="progress"><span class="pill active" id="p1">01 · Задача</span><span class="pill" id="p2">02 · Сборка</span><span class="pill" id="p3">03 · Испытания</span></div><div id="stage">
+<h2>Шаг 1. Изучи задачу</h2><p class="sub">Команда получила заявку от научной станции.</p>
+<div class="mission"><b>Задание:</b> робот должен самостоятельно перемещаться по лаборатории, замечать препятствия и доставлять небольшие контейнеры между комнатами.</div>
+<div class="options">
+<button class="option selected" data-task="lab"><span class="emoji">🧪</span><b>Помощник лаборатории</b><small>Перевозит образцы и объезжает препятствия.</small></button>
+<button class="option" data-task="garden"><span class="emoji">🌱</span><b>Робот для теплицы</b><small>Следит за растениями и измеряет условия среды.</small></button>
+</div><div class="actions"><button class="primary" id="next1">Подобрать детали</button></div></div></section>
+<footer style="text-align:center;color:#6e7a8d;font-size:12px;margin-top:24px">PROFIUM · Инженерное мышление — это умение понимать задачу, проверять гипотезы и улучшать решение.</footer>
+</main><script>
+let task='lab',chosen=['wheels','sensor','gripper'];const stage=document.getElementById('stage');
+function progress(n){[1,2,3].forEach(i=>document.getElementById('p'+i).classList.toggle('active',i===n))}
+document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{task=b.dataset.task;document.querySelectorAll('[data-task]').forEach(x=>x.classList.toggle('selected',x===b))});
+document.getElementById('next1').onclick=()=>{
+ progress(2);const parts=task==='lab'?
+ [['wheels','🛞','Колёсная платформа','Помогает перемещаться по ровному полу.'],
+ ['sensor','📡','Датчик расстояния','Помогает замечать препятствия.'],
+ ['gripper','🦾','Захват','Позволяет аккуратно переносить контейнеры.'],
+ ['camera','📷','Камера','Помогает распознавать метки и ориентиры.']]:
+ [['wheels','🛞','Колёсная платформа','Перемещается между рядами растений.'],
+ ['sensor','🌡️','Датчик температуры и влажности','Измеряет условия в теплице.'],
+ ['gripper','🦾','Манипулятор','Помогает работать с небольшими предметами.'],
+ ['camera','📷','Камера','Помогает оценивать состояние листьев.']];
+ stage.innerHTML=`<h2>Шаг 2. Собери робота</h2><p class="sub">Выбери три компонента. Подумай, какие из них действительно нужны для задачи.</p><div class="robot-build"><div class="robot-card"><div><div class="robot-icon">🤖</div><div class="robot-label" id="count">Выбрано: 3 из 3</div><small>Твоя инженерная сборка</small></div></div><div class="parts">${parts.map(([id,em,name,desc])=>`<label class="part"><input type="checkbox" value="${id}" ${chosen.includes(id)?'checked':''}><span><b>${em} ${name}</b><small>${desc}</small></span></label>`).join('')}</div></div><div class="mission">Подсказка: хороший инженер выбирает компоненты не по принципу «чем больше, тем лучше», а исходя из условий задачи.</div><div class="actions"><button class="secondary" id="back">Назад</button><button class="primary" id="next2">Провести испытание</button></div>`;
+ const boxes=[...stage.querySelectorAll('input')];function sync(){chosen=boxes.filter(x=>x.checked).map(x=>x.value);document.getElementById('count').textContent=`Выбрано: ${chosen.length} из 3`;boxes.forEach(x=>x.disabled=!x.checked&&chosen.length>=3);document.getElementById('next2').disabled=chosen.length!==3}boxes.forEach(x=>x.onchange=sync);sync();document.getElementById('back').onclick=()=>location.reload();document.getElementById('next2').onclick=showTest;
+};
+function showTest(){
+ progress(3);const required=task==='lab'?['wheels','sensor','gripper']:['wheels','sensor','camera'];const missing=required.filter(x=>!chosen.includes(x));
+ stage.innerHTML=`<h2>Шаг 3. Испытания</h2><p class="sub">Проверь, насколько твоя сборка подходит выбранной миссии.</p><div class="mission"><b>Сценарий:</b> робот должен выполнить маршрут, заметить препятствие и справиться со своей основной задачей.</div><div class="robot-build"><div class="robot-card"><div><div class="robot-icon">🤖</div><div class="robot-label">${chosen.length} компонента</div><small>Робот готов к тесту</small></div></div><div><h3 style="margin-top:0">Твоя сборка</h3>${chosen.map(x=>`<div class="part"><span>✓</span><b>${({wheels:'Колёсная платформа',sensor:'Датчик',gripper:'Захват',camera:'Камера'})[x]}</b></div>`).join('')}</div></div><div class="actions"><button class="primary" id="run">Запустить испытание</button></div><div class="feedback" id="result"><strong id="headline"></strong><span id="message"></span></div>`;
+ document.getElementById('run').onclick=()=>{
+ const ok=missing.length===0;document.getElementById('headline').textContent=ok?'Испытание пройдено!':'Есть, что улучшить — это нормально для инженерной работы.';
+ document.getElementById('message').textContent=ok?'Ты подобрал(а) компоненты под задачу. Ты потренировал(а) анализ требований, выбор технического решения и проверку результата.':`Для этой миссии стоит добавить: ${missing.map(x=>({wheels:'колёсную платформу',sensor:'датчик',gripper:'захват',camera:'камеру'}[x])).join(', ')}. Инженерная работа часто состоит из тестирования и доработки прототипа.`;
+ document.getElementById('result').classList.add('show');document.getElementById('run').disabled=true;
+ try{localStorage.setItem('profium_game_robot',JSON.stringify({completed:true,task,chosen,passed:ok,finishedAt:new Date().toISOString()}))}catch(e){}
+ };
+}
+</script></body></html>

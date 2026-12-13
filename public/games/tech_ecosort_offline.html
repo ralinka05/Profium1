@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Эко-Сорт: профессия инженера машинного обучения</title>
+<meta name="description" content="Профориентационная игра для школьников 9 классов и студентов: обучи настоящую модель машинного обучения для сортировки пластика, очисти данные, выбери признаки, настрой метрики и проверь модель на честность.">
+<style>:root{--bg:#07111f;--panel:#0f1d33;--panel2:#162845;--line:#27426b;--ink:#eef0ff;--mut:#a3a9d6;--acc:#3b82f6;--pink:#2dd4bf;--cyan:#7fe9d8;--ok:#38d98a;--warn:#ffb020;--bad:#ff5a6e;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ background:radial-gradient(900px 500px at 85% -10%,#1d4fa855,#0000),radial-gradient(700px 500px at -10% 30%,#2dd4bf1f,#0000),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2}
+p{margin:0 0 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* верхняя панель */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 16px;background:#07111fe6;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px;white-space:nowrap}
+.brand b{color:var(--pink)}
+.steps{display:flex;gap:6px;flex:1;min-width:0;list-style:none;margin:0;padding:0;align-items:center}
+.steps li{flex:1;height:6px;border-radius:6px;background:#1f3459;position:relative;min-width:0}
+.steps li.done{background:var(--acc)}
+.steps li.cur{background:linear-gradient(90deg,var(--pink),var(--acc))}
+.stepname{font-size:12px;color:var(--mut);white-space:nowrap}
+.clock{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.clock .meter{width:74px;height:8px;border-radius:8px;background:#1f3459;overflow:hidden}
+.clock .meter i{display:block;height:100%;background:var(--ok);transition:.4s}
+.clock.over .meter i{background:var(--bad)}
+.clock b{color:var(--ink)}
+
+/* каркас */
+.app{max-width:1120px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:20px;align-items:start}
+.prev{position:sticky;top:64px}
+.card{background:linear-gradient(180deg,var(--panel),#0b1730);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card+.card{margin-top:14px}
+.card h2{font-size:22px;margin-bottom:4px}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);font-weight:800;margin-bottom:6px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+
+/* реплики */
+.say{display:flex;gap:12px;align-items:flex-start}
+.ava{width:68px;height:68px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--line)}
+.ava svg{display:block;width:100%;height:100%}
+.bubble{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px;flex:1}
+.bubble b{color:#fff}
+.who{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:2px}
+
+/* кнопки */
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 16px;font-weight:700;transition:.15s}
+.btn:hover{border-color:var(--acc);background:#1c3560}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{border:0;background:linear-gradient(135deg,#2dd4bf,#3b82f6);color:#03111f;box-shadow:0 8px 24px #2dd4bf33}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
+.mt{margin-top:14px}
+
+/* опции */
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;display:block;width:100%}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--cyan);background:#173a63}
+.opt.ok{border-color:var(--ok);background:#173a3a}
+.opt.no{border-color:var(--bad);background:#3a1e33}
+.opt small{display:block;color:var(--mut);margin-top:2px}
+.note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b1628;border-left:4px solid var(--acc);font-size:14px}
+.note.bad{border-color:var(--bad)}
+.note.good{border-color:var(--ok)}
+.note.warn{border-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#1f3459;color:#d8dcff}
+.chip.new{background:#3b2a7a}
+.info h3{font-size:15px;margin:12px 0 4px;color:var(--cyan)}
+.info p{margin-bottom:8px}
+.info b{color:#fff}
+
+/* мудборд и эскизы */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{border:2px solid var(--line);border-radius:14px;background:var(--panel2);padding:6px;text-align:center;font-size:12px;font-weight:700;position:relative}
+.tile svg{display:block;width:100%;height:auto;border-radius:8px}
+.tile span{display:block;margin-top:4px}
+.tile.sel{border-color:var(--cyan);box-shadow:0 0 0 3px #38d6ff33}
+.tile.ok{border-color:var(--ok)}
+.tile.no{border-color:var(--bad)}
+.tile .tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:#06122a;display:none;place-items:center;font-size:13px;font-weight:900}
+.tile.sel .tick{display:grid}
+@media(max-width:560px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* цвет */
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #0006;padding:0}
+.sw button.sel{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+.lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sample{border-radius:14px;padding:16px 18px;margin-top:8px;border:1px solid #0004}
+.sample h3{font-size:24px;margin-bottom:4px}
+.ratio{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ratio .big{font-size:28px;font-weight:800}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:#1f3459}
+.badge.ok{background:#14503a;color:#7dffb8}
+.badge.no{background:#561b2c;color:#ff9aac}
+.cond{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0}
+.cond i{font-style:normal;flex:none;width:20px;text-align:center}
+
+/* шрифты */
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pair{border:2px solid var(--line);border-radius:14px;background:#f4f1ea;color:#1a1a2a;padding:12px;text-align:left}
+.pair:hover{border-color:var(--acc)}
+.pair.sel{border-color:var(--cyan)}
+.pair.no{border-color:var(--bad)}
+.pair.ok{border-color:var(--ok)}
+.pair .h{font-size:22px;line-height:1.1}
+.pair .b{font-size:13px;margin-top:6px;line-height:1.35;color:#3a3a50}
+.pair em{display:block;margin-top:6px;font:700 11px/1.2 "Segoe UI",sans-serif;color:#6a6a86;font-style:normal}
+@media(max-width:560px){.pairs{grid-template-columns:1fr}}
+.slide{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.zone{position:relative;height:8px;border-radius:8px;background:#1f3459;margin-top:-3px}
+.para{background:#f4f1ea;color:#16162a;border-radius:14px;padding:16px;margin-top:10px;font-size:15px;max-width:100%}
+
+/* редактор */
+.ed{display:grid;gap:14px}
+.layers{display:flex;flex-wrap:wrap;gap:6px}
+.layers button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.layers button.sel{border-color:var(--cyan);background:#173a63}
+.insp{display:grid;gap:10px}
+.insp .fld{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;font-size:13px}
+.insp select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel2);padding:6px 11px;font-weight:800}
+.seg button.sel{background:var(--acc)}
+.arts{display:flex;gap:8px;flex-wrap:wrap}
+.arts button{width:58px;height:58px;border:2px solid var(--line);border-radius:12px;background:#0b1628;padding:4px}
+.arts button.sel{border-color:var(--cyan)}
+.arts svg{width:100%;height:100%;display:block}
+.score{display:flex;align-items:center;gap:14px}
+.ring{width:86px;height:86px;flex:none;position:relative}
+.ring text{font:800 24px "Segoe UI",sans-serif;fill:#fff}
+.checks{display:grid;gap:6px;margin-top:8px}
+.chk{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;background:#0b1628;padding:6px 10px;text-align:left;width:100%;font-size:13px}
+.chk .s{font-weight:900;text-align:center}
+.chk.ok .s{color:var(--ok)}
+.chk.mid .s{color:var(--warn)}
+.chk.bad .s{color:var(--bad)}
+.chk.sel{border-color:var(--cyan)}
+.chk .q{font-size:11px;color:var(--warn);font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tgl{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.tgl.on{background:var(--acc);border-color:var(--acc)}
+.cv{position:relative;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#1a1d3f 0 25%,#15183a 0 50%) 0 0/20px 20px;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.cv svg{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+.cv.blur svg{filter:blur(7px)}
+.cv.deut svg{filter:url(#deut)}
+.cv.static{touch-action:auto}
+.prev .cv svg{max-height:70vh}
+.cap{font-size:12px;color:var(--mut);margin-top:6px;text-align:center}
+.hit{fill:#0000;cursor:move}
+.hit:hover{stroke:#ffffff55;stroke-width:1.5;stroke-dasharray:6 4}
+.selbox{fill:none;stroke:#38d6ff;stroke-width:2;stroke-dasharray:7 5;pointer-events:none}
+.guide{stroke:#ff4f9a;stroke-width:1.5;pointer-events:none}
+.orb{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){.orb{animation:spin 40s linear infinite}@keyframes spin{to{rotate:360deg}}}
+
+/* экспорт */
+.xp{display:grid;gap:12px}
+.xp .g{display:grid;gap:6px}
+.xp .seg{flex-wrap:wrap}
+.report{margin-top:10px;display:grid;gap:6px}
+.rep{display:flex;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:#0b1628;border-left:4px solid var(--bad)}
+.rep.ok{border-color:var(--ok)}
+
+/* диалог */
+.meterbar{height:12px;border-radius:12px;background:#1f3459;overflow:hidden;margin:6px 0 2px}
+.meterbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--ok));transition:.5s}
+
+/* финал */
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.fin{grid-template-columns:1fr}}
+.skill{display:grid;grid-template-columns:120px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.skill .bar{height:8px;border-radius:8px;background:#1f3459;overflow:hidden}
+.skill .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--pink))}
+.prof{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);margin-top:8px}
+.prof b{color:#fff}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:50;pointer-events:none;animation:cf 2.2s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(600deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* мобильный */
+@media(max-width:900px){
+ .app{grid-template-columns:1fr;padding:12px 12px 40px}
+ .prev{position:static;order:-1}
+ .prev .cv svg{max-height:46vh}
+ .stepname{display:none}
+ .brand{font-size:11px}
+ .insp .fld{grid-template-columns:84px 1fr 40px}
+}
+.no-prev .prev{display:none}
+.no-prev .app{grid-template-columns:minmax(0,1fr);max-width:900px}
+.hero{border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero svg{display:block;width:100%;height:auto}
+.sw.s{gap:6px;margin:0}
+.sw.s button{width:30px;height:30px}
+.tools .tgl{flex:none}
+
+.mono{font-family:Consolas,"SF Mono",Menlo,monospace}
+.plot{background:#08142a;border:1px solid var(--line);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.plot svg{display:block;width:100%;height:auto}
+.pt{cursor:pointer}
+.pt:hover{stroke:#fff;stroke-width:2}
+.pt.sel{stroke:#ff4f9a;stroke-width:3}
+.tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;z-index:5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.fcard{border:2px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px 12px;text-align:left;width:100%;display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center}
+.fcard.sel{border-color:var(--cyan);background:#12355c}
+.fcard small{color:var(--mut);display:block}
+.fcard svg{width:130px;height:46px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.kpi div{background:#0b1628;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:24px}
+.kpi span{font-size:12px;color:var(--mut)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warnc{color:var(--warn)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:10px;font-size:13px;text-align:center}
+.cm div{padding:10px;border-radius:10px;background:#0b1628;border:1px solid var(--line)}
+.cm .h{background:none;border:0;color:var(--mut);font-size:12px}
+.cm .tp,.cm .tn{background:#103c33;border-color:#1b6b57}
+.cm .fp,.cm .fn{background:#442033;border-color:#7a2d4d}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar2{display:grid;grid-template-columns:110px 1fr 48px;gap:8px;align-items:center;font-size:13px}
+.bar2 .tr{height:16px;border-radius:8px;background:#1f3459;overflow:hidden;position:relative}
+.bar2 .tr i{display:block;height:100%;transition:.5s}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.slot{min-height:54px;border:2px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.slot.f{border-style:solid;background:#12355c;border-color:var(--cyan)}
+.slot .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:12px;font-weight:800}
+.blk{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+.blk:disabled{opacity:.35}
+.cb{display:flex;gap:10px;align-items:flex-start;text-align:left}
+.cb i{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-style:normal;font-weight:900;color:#03111f}
+.opt.sel i{background:var(--cyan);border-color:var(--cyan)}
+.week{cursor:pointer}
+.week:hover rect{fill:#2f5fa8}
+.hero{border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero svg{display:block;width:100%;height:auto}
+@media(max-width:560px){.fcard{grid-template-columns:1fr}.fcard svg{width:100%}.bar2{grid-template-columns:84px 1fr 42px}}
+@media(prefers-reduced-motion:no-preference){.belt{animation:belt 1.2s linear infinite}@keyframes belt{to{stroke-dashoffset:-40}}}
+
+@media(prefers-reduced-motion:no-preference){.week.grow rect{transform-box:fill-box;transform-origin:bottom;animation:grow .5s var(--d) both}@keyframes grow{from{transform:scaleY(0)}}.week.grow text{animation:fade .4s var(--d) both}@keyframes fade{from{opacity:0}}}
+</style></head>
+<body><div class="top" id="top"></div><main class="app" id="app"><section id="view" aria-live="polite"></section><aside class="prev" id="prev"></aside></main>
+<script>
+/* ===== Данные и модель kNN: всё считается прямо в браузере ===== */
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const clip=v=>Math.max(0,Math.min(100,v));
+const FEATS=[
+ {k:'ir',n:'ИК-отклик',d:'Как материал отражает инфракрасный свет. У разных пластиков он разный.'},
+ {k:'den',n:'Плотность',d:'Масса в единице объёма. Датчик считает её по весу и габаритам.'},
+ {k:'tr',n:'Прозрачность',d:'Какая доля света проходит через предмет.'},
+ {k:'hue',n:'Оттенок',d:'Преобладающий цвет предмета на снимке камеры.'},
+ {k:'cam',n:'Номер камеры',d:'Одна из трёх камер, которая сделала снимок.'},
+ {k:'mark',n:'Отметка оператора',d:'Оператор вручную помечает деталь после проверки на столе контроля.'}];
+const fname=k=>FEATS.find(f=>f.k==k).n;
+function genRow(r,id,src){const y=r()<.5?1:0,sh=src=='B';
+ const ir=clip(gauss(r)*14+(y?64:40)-(sh?20:0)),den=clip(gauss(r)*14+(y?63:41)-(sh?18:0)),tr=clip(gauss(r)*18+(y?58:48)+(sh?10:0)),hue=clip(gauss(r)*22+50);
+ const u=r(),cam=y?(u<.45?1:u<.9?2:3):(u<.65?3:u<.85?1:2),mark=r()<.97?y:1-y;
+ return {id,src,y,ir:+ir.toFixed(1),den:+den.toFixed(1),tr:+tr.toFixed(1),hue:+hue.toFixed(1),cam,mark,bad:null}}
+function genData(seed=11,n=500){const r=rng(seed),rows=[];for(let i=0;i<n;i++)rows.push(genRow(r,i+1,i%5==4?'B':'A'));
+ const idx=[...rows.keys()],pick=()=>idx.splice(Math.floor(r()*idx.length),1)[0];
+ for(let k=0;k<8;k++){const w=rows[pick()],c=k%2;w.ir=+(c?92+r()*8:r()*8).toFixed(1);w.den=+(c?r()*8:92+r()*8).toFixed(1);w.bad='out'}
+ let k=0,g=0;while(k<7&&g++<9000){const w=rows[Math.floor(r()*rows.length)];if(w.bad||w.src!='A')continue;if((w.y&&w.ir>64&&w.den>60)||(!w.y&&w.ir<40&&w.den<42)){w.y=1-w.y;w.bad='flip';k++}}
+ return rows}
+function genExtraB(seed=77,n=80){const r=rng(seed),o=[];for(let i=0;i<n;i++)o.push(genRow(r,10000+i,'B'));return o}
+function splitRows(rows,seed=5){const r=rng(seed),idx=rows.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const nt=Math.round(rows.length*.25);return {test:idx.slice(0,nt).map(i=>rows[i]),train:idx.slice(nt).map(i=>rows[i])}}
+/* «реальные условия»: камеры переставили, отметок оператора на линии нет */
+const honest=rows=>rows.map(w=>({...w,cam:1+Math.floor(rng(w.id*7)()*3),mark:rng(w.id*13+1)()<.5?1:0}));
+
+function knn(train,feats,opt={}){
+ const grp=opt.perSrc?['A','B']:['*'],st={};
+ for(const g of grp){const s=train.filter(w=>g=='*'||w.src==g);st[g]=feats.map(k=>{const m=s.reduce((a,w)=>a+w[k],0)/s.length;const v=s.reduce((a,w)=>a+(w[k]-m)**2,0)/s.length;return [m,Math.sqrt(v)||1]})}
+ const sg=w=>opt.perSrc?(w.src=='B'?'B':'A'):'*';
+ const vec=w=>{const s=st[sg(w)];return feats.map((k,i)=>(w[k]-s[i][0])/s[i][1])};
+ const T=train.map(vec),Y=train.map(w=>w.y),n=T.length,d=feats.length;
+ const sorted=v=>{const D=new Float64Array(n),I=new Int32Array(n);for(let i=0;i<n;i++){let s=0;const t=T[i];for(let j=0;j<d;j++){const x=t[j]-v[j];s+=x*x}D[i]=s;I[i]=i}
+  const o=Array.from(I).sort((a,b)=>D[a]-D[b]);const L=new Uint8Array(n);for(let i=0;i<n;i++)L[i]=Y[o[i]];return L};
+ return {st,vec,sorted,labs:rows=>rows.map(w=>sorted(vec(w))),feats}}
+const prob=(L,k)=>{let s=0;for(let i=0;i<k;i++)s+=L[i];return s/k};
+const accAt=(labs,rows,k)=>{let c=0;for(let i=0;i<rows.length;i++)if((prob(labs[i],k)>=.5?1:0)==rows[i].y)c++;return c/rows.length};
+function confusion(probs,rows,thr){let tp=0,fp=0,fn=0,tn=0;for(let i=0;i<rows.length;i++){const p=probs[i]>=thr?1:0,y=rows[i].y;if(p&&y)tp++;else if(p&&!y)fp++;else if(!p&&y)fn++;else tn++}
+ return {tp,fp,fn,tn,prec:tp+fp?tp/(tp+fp):1,rec:tp+fn?tp/(tp+fn):0}}
+const KS=Array.from({length:31},(_,i)=>2*i+1);
+
+/* ===== Графика: персонажи, цех, предметы ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let _u=0;const uid=()=>'u'+(++_u);
+function person(kind,m='n'){const u=uid();
+ const mouth={n:'<path d="M51 79 q9 6 18 0" fill="none" stroke="#7a3340" stroke-width="2.6" stroke-linecap="round"/>',
+  h:'<path d="M48 76 q12 15 24 0z" fill="#fff" stroke="#7a3340" stroke-width="2.4" stroke-linejoin="round"/>',
+  w:'<ellipse cx="60" cy="80" rx="4.5" ry="5.5" fill="#8a2f45"/>',
+  t:'<path d="M52 80 h16" stroke="#7a3340" stroke-width="2.6" stroke-linecap="round"/>'}[m];
+ const brow=m=='t'?'<path d="M43 47 l13 -3 M64 44 l13 3" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>':m=='w'?'<path d="M43 46 q6.5-6 13 0 M64 46 q6.5-6 13 0" fill="none" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>':'<path d="M43 48 q6.5-3 13 0 M64 48 q6.5-3 13 0" fill="none" stroke="#2b2338" stroke-width="3" stroke-linecap="round"/>';
+ const eyes='<circle cx="50" cy="58" r="3" fill="#20172c"/><circle cx="70" cy="58" r="3" fill="#20172c"/><circle cx="51" cy="57" r="1" fill="#fff"/><circle cx="71" cy="57" r="1" fill="#fff"/>';
+ if(kind=='mentor')return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect width="120" height="120" fill="url(#${u})"/>
+ <path d="M12 122 C12 100 32 94 60 94 C88 94 108 100 108 122Z" fill="#0e4f6b"/><path d="M42 94 q18 16 36 0" fill="none" stroke="#0a3a50" stroke-width="5"/><path d="M42 94 v14 M78 94 v14" stroke="#e8f6ff" stroke-width="2.5" stroke-linecap="round"/>
+ <rect x="52" y="82" width="16" height="16" rx="6" fill="#c98f66"/>
+ <ellipse cx="60" cy="58" rx="23" ry="27" fill="#d9a07a"/>
+ <path d="M34 62 C26 20 94 20 86 62 C84 44 76 36 60 35 C44 36 36 44 34 62Z" fill="#2b2140"/><path d="M33 58 C30 84 40 88 44 88 C38 76 38 66 36 58Z M87 58 C90 84 80 88 76 88 C82 76 82 66 84 58Z" fill="#2b2140"/>
+ <path d="M30 52 C30 12 90 12 90 52" fill="none" stroke="#1b1d33" stroke-width="5" stroke-linecap="round"/><rect x="24" y="48" width="10" height="20" rx="5" fill="#ff5c8a"/><rect x="86" y="48" width="10" height="20" rx="5" fill="#ff5c8a"/>
+ ${brow}${eyes}<circle cx="50" cy="58" r="9" fill="none" stroke="#0b1b2a" stroke-width="2.4"/><circle cx="70" cy="58" r="9" fill="none" stroke="#0b1b2a" stroke-width="2.4"/><path d="M59 58 h2" stroke="#0b1b2a" stroke-width="2.4"/>
+ <path d="M60 62 l-2 8 h5" fill="none" stroke="#b9805c" stroke-width="2" stroke-linecap="round"/>${mouth}</svg>`;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff6b3d"/></linearGradient></defs><rect width="120" height="120" fill="url(#${u})"/>
+ <path d="M10 122 C10 100 32 94 60 94 C88 94 110 100 110 122Z" fill="#2b3a55"/><path d="M40 94 L50 122 M80 94 L70 122" stroke="#ffd23f" stroke-width="7"/><path d="M44 94 L60 108 L76 94Z" fill="#e9ecf5"/>
+ <rect x="52" y="82" width="16" height="16" rx="6" fill="#d9a07a"/>
+ <ellipse cx="60" cy="60" rx="23" ry="26" fill="#e7b48e"/><ellipse cx="37" cy="62" rx="4" ry="6" fill="#d9a07a"/><ellipse cx="83" cy="62" rx="4" ry="6" fill="#d9a07a"/>
+ <path d="M34 50 C34 18 86 18 86 50 Z" fill="#ffcf33" stroke="#c7840a" stroke-width="2.5"/><rect x="30" y="47" width="60" height="7" rx="3.5" fill="#ffb800" stroke="#c7840a" stroke-width="2"/><rect x="55" y="22" width="10" height="26" fill="#ffb800" opacity=".8"/>
+ ${brow}${eyes}<path d="M60 62 l-2 8 h5" fill="none" stroke="#b9805c" stroke-width="2" stroke-linecap="round"/><path d="M47 74 q13 -7 26 0 q-13 3 -26 0z" fill="#7c7c8a"/>${mouth}</svg>`}
+const ava=(k,m)=>`<div class="ava">${person(k,m)}</div>`;
+
+/* ===== Предметы на ленте ===== */
+function item(k,x,y,s=1){const t=`transform="translate(${x} ${y}) scale(${s})"`;
+ if(k=='bottle')return `<g ${t}><rect x="-9" y="-44" width="18" height="10" rx="3" fill="#8fd3ff"/><rect x="-14" y="-36" width="28" height="42" rx="9" fill="#5bb8ff" opacity=".85" stroke="#cfeaff" stroke-width="2"/><rect x="-14" y="-18" width="28" height="12" fill="#2f7fc4" opacity=".7"/><path d="M-8 -28 v26" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/></g>`;
+ if(k=='can')return `<g ${t}><rect x="-14" y="-34" width="28" height="40" rx="4" fill="#b7bfd3" stroke="#e7ebf7" stroke-width="2"/><ellipse cx="0" cy="-34" rx="14" ry="4" fill="#dfe4f2"/><rect x="-14" y="-22" width="28" height="12" fill="#ff5c5c"/><path d="M-8 -30 v30" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/></g>`;
+ if(k=='jar')return `<g ${t}><rect x="-14" y="-40" width="28" height="8" rx="3" fill="#6c7a55"/><path d="M-15 -32 h30 v34 q0 6 -6 6 h-18 q-6 0 -6 -6z" fill="#9fe3c8" opacity=".6" stroke="#d6fff0" stroke-width="2"/><path d="M-9 -26 v24" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/></g>`;
+ return `<g ${t}><path d="M-17 4 q-4 -28 6 -38 q6 -4 11 0 q5 -4 11 0 q10 10 6 38z" fill="#e8ecf5" stroke="#fff" stroke-width="2" opacity=".9"/><path d="M-8 -24 q8 6 16 0" fill="none" stroke="#b5bdd3" stroke-width="2"/></g>`}
+
+function hero(){const u=uid();
+ const dots=Array.from({length:14},(_,i)=>`<circle cx="${40+i*52}" cy="${302}" r="3" fill="#2dd4bf" opacity=".5"/>`).join('');
+ return `<svg viewBox="0 0 800 330" role="img" aria-label="Сортировочная линия с камерой, моделью ИИ и манипулятором">
+ <defs><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1e3a"/><stop offset="1" stop-color="#122f55"/></linearGradient>
+ <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".55"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></linearGradient>
+ <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a48"/><stop offset="1" stop-color="#0d1730"/></linearGradient></defs>
+ <rect width="800" height="330" fill="url(#${u}w)"/>
+ ${Array.from({length:9},(_,i)=>`<path d="M${i*100} 0 V250" stroke="#ffffff10"/>`).join('')}${Array.from({length:6},(_,i)=>`<path d="M0 ${i*50} H800" stroke="#ffffff10"/>`).join('')}
+ <path d="M0 40 H800" stroke="#2c4a77" stroke-width="10"/><path d="M0 40 H800" stroke="#3b6aa8" stroke-width="2" stroke-dasharray="20 18"/>
+ ${[120,400,680].map(x=>`<path d="M${x} 40 v26" stroke="#2c4a77" stroke-width="3"/><path d="M${x-22} 66 h44 l-8 14 h-28z" fill="#cde6ff"/><path d="M${x-30} 80 l-20 170 h100 l-20 -170z" fill="#bfe3ff" opacity=".06"/>`).join('')}
+ <rect x="0" y="250" width="800" height="80" fill="url(#${u}f)"/>
+ <!-- монитор -->
+ <g transform="translate(36 96)"><rect width="190" height="124" rx="10" fill="#0a1224" stroke="#4a6fa8" stroke-width="4"/><rect x="8" y="8" width="174" height="108" rx="4" fill="#0e1b38"/>
+ <path d="M24 100 H170 M24 100 V22" stroke="#4a6fa8" stroke-width="1.5"/>
+ ${[[44,84,0],[58,72,0],[70,88,0],[52,60,0],[86,78,0],[120,38,1],[136,48,1],[148,34,1],[128,60,1],[104,42,1],[90,52,1]].map(([x,y,c])=>c?`<circle cx="${x+4}" cy="${y+4}" r="5" fill="#38d98a"/>`:`<rect x="${x}" y="${y}" width="9" height="9" fill="#ff8a3d"/>`).join('')}
+ <path d="M64 100 L132 24" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="16" y="20" font-size="10" fill="#7fe9d8" font-family="Consolas,monospace">k-NN · acc 0.91</text></g>
+ <rect x="112" y="220" width="40" height="30" fill="#2b3a55"/><rect x="92" y="246" width="80" height="8" rx="4" fill="#3b4f75"/>
+ <!-- лента -->
+ <rect x="230" y="240" width="470" height="26" rx="13" fill="#202c45"/><rect x="236" y="236" width="458" height="12" rx="6" fill="#33415f"/>
+ <path d="M246 242 H690" stroke="#8a9cc4" stroke-width="3" stroke-dasharray="18 22" opacity=".7"/>
+ ${Array.from({length:9},(_,i)=>`<circle cx="${252+i*54}" cy="268" r="8" fill="#2a3858" stroke="#4a5f8a" stroke-width="2"/>`).join('')}
+ ${item('bottle',280,240,1.1)}${item('can',350,240,1.1)}${item('jar',470,240,1.1)}${item('bag',560,240,1.1)}${item('bottle',630,240,1.1)}
+ <!-- портал с камерой -->
+ <path d="M390 120 V240 M520 120 V240" stroke="#4a6fa8" stroke-width="10"/><rect x="380" y="108" width="150" height="22" rx="6" fill="#4a6fa8"/><rect x="430" y="126" width="50" height="28" rx="6" fill="#0a1224" stroke="#9fc2ff" stroke-width="3"/><circle cx="455" cy="140" r="8" fill="#2dd4bf"/><circle cx="455" cy="140" r="3" fill="#fff"/>
+ <path d="M440 154 L420 240 H490 L470 154Z" fill="url(#${u}b)"/><path d="M420 240 H490" stroke="#7fe9d8" stroke-width="2"/>
+ <!-- рука-манипулятор -->
+ <rect x="684" y="214" width="60" height="22" rx="6" fill="#3b4f75"/><rect x="700" y="170" width="28" height="48" rx="8" fill="#4a6fa8"/>
+ <path d="M714 176 L664 120" stroke="#6b94d6" stroke-width="16" stroke-linecap="round"/><circle cx="714" cy="176" r="12" fill="#9fc2ff"/>
+ <path d="M664 120 L640 150" stroke="#8aaee8" stroke-width="12" stroke-linecap="round"/><circle cx="664" cy="120" r="9" fill="#9fc2ff"/><path d="M628 150 l12 4 l12 -4 M632 150 v14 M648 150 v14" fill="none" stroke="#cde0ff" stroke-width="5" stroke-linecap="round"/>
+ <!-- контейнеры -->
+ <g transform="translate(714 250)"><rect x="0" y="0" width="76" height="62" rx="6" fill="#0f6b4f" stroke="#38d98a" stroke-width="3"/><text x="38" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#b8ffe0" font-family="Segoe UI,Arial,sans-serif">ГОДНО</text></g>
+ <g transform="translate(626 262)"><rect x="0" y="0" width="76" height="52" rx="6" fill="#7a3a12" stroke="#ff8a3d" stroke-width="3"/><text x="38" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd9bd" font-family="Segoe UI,Arial,sans-serif">БРАК</text></g>
+ ${dots}</svg>`}
+
+/* ===== Иконки мини-карточек ===== */
+const ICO={
+ cls:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="22" r="7" fill="#38d98a"/><circle cx="34" cy="16" r="7" fill="#38d98a"/><rect x="34" y="38" width="13" height="13" fill="#ff8a3d"/><rect x="16" y="40" width="13" height="13" fill="#ff8a3d"/><path d="M8 56 L56 8" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/></svg>`,
+ reg:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52 V8 M8 52 H58" stroke="#9fb4e6" stroke-width="3" fill="none"/><circle cx="18" cy="42" r="4" fill="#2dd4bf"/><circle cx="28" cy="36" r="4" fill="#2dd4bf"/><circle cx="36" cy="30" r="4" fill="#2dd4bf"/><circle cx="46" cy="18" r="4" fill="#2dd4bf"/><path d="M12 46 L52 14" stroke="#fff" stroke-width="3"/></svg>`,
+ clu:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#7c5cff" opacity=".35"/><circle cx="44" cy="40" r="15" fill="#ffb020" opacity=".35"/><g fill="#7c5cff"><circle cx="16" cy="20" r="3.5"/><circle cx="24" cy="26" r="3.5"/><circle cx="20" cy="15" r="3.5"/></g><g fill="#ffb020"><circle cx="40" cy="38" r="3.5"/><circle cx="48" cy="44" r="3.5"/><circle cx="46" cy="34" r="3.5"/></g></svg>`};
+
+/* ===== Игра: этапы ===== */
+const STAGES=['Задача','Данные','Признаки','Модель','Метрики','Справедливость','Запуск','Мониторинг'];
+const CR0=100;
+let G;
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const WHO={mentor:'Дана · инженер ML',client:'Тимур Рашидович · директор завода'};
+const say=(k,m,t)=>`<div class="say">${ava(k,m)}<div class="bubble"><div class="who">${WHO[k]}</div>${t}</div></div>`;
+const V=h=>{$('#view').innerHTML=h};
+const head=(i,t)=>`<div class="kicker">Этап ${i+1} из 8 · ${STAGES[i]}</div><h2>${t}</h2>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pc=v=>Math.round(v*100)+'%';
+const sScore=i=>Math.max(0,100-25*G.err[i]);
+const PREV={1:1,3:1,4:1};
+function newGame(){G={stage:-1,cr:CR0,err:Array(8).fill(0),data:null,cleanScore:0,pen:{},auditA:null}}
+function topbar(){const s=G.stage;$('#top').innerHTML=`<div class="brand">ЭКО<b>·</b>СОРТ ЛАБ</div><ol class="steps" aria-label="Этапы">${STAGES.map((n,i)=>`<li class="${i<s?'done':i==s?'cur':''}" title="${n}"></li>`).join('')}</ol><span class="stepname">${s>=0&&s<8?`${s+1}/8 · ${STAGES[s]}`:''}</span><div class="clock ${G.cr<25?'over':''}" title="Вычислительные кредиты"><span>Кредиты</span><span class="meter"><i style="width:${clamp(G.cr,0,100)}%"></i></span><b>${G.cr}</b>/${CR0}</div>`}
+function spend(n){G.cr=Math.max(0,G.cr-n);topbar()}
+function mis(i,c=6){G.err[i]++;spend(c)}
+function go(i){G.stage=i;topbar();$('#app').classList.toggle('no-prev',!PREV[i]);if(!PREV[i])$('#prev').innerHTML='';window.scrollTo({top:0});STG[i]()}
+function confetti(n=40){const c=['#2dd4bf','#3b82f6','#ffd23f','#7fe9d8','#38d98a'];for(let k=0;k<n;k++){const d=document.createElement('div');d.className='confetti';d.style.cssText=`left:${Math.random()*100}vw;background:${c[k%5]};animation-delay:${Math.random()*.8}s;border-radius:${k%3?'2px':'50%'}`;document.body.append(d);setTimeout(()=>d.remove(),3200)}}
+function finish(i,info,extra=''){topbar();const e=G.err[i];
+ V(`<div class="card info"><div class="kicker">Этап ${i+1} · итоги</div><h2>${STAGES[i]}: готово</h2><div style="margin-top:10px">${say('mentor','h','Запиши в рабочий журнал:')}</div><div class="note mt">${info}</div>${extra}<div class="row sp mt"><span class="mut small">${e?`Ошибок на этапе: ${e} (кредиты потрачены на повторные запуски)`:'Без ошибок'}</span><button class="btn pri" id="nx">${i<7?'Дальше':'Посмотреть результат'}</button></div></div>`);
+ $('#nx').onclick=()=>go(i+1);$('#nx').focus({preventScroll:true})}
+const svgPt=(svg,e)=>{const m=svg.getScreenCTM().inverse(),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m)};
+
+/* ---------- Заставка ---------- */
+function intro(){newGame();topbar();$('#app').classList.add('no-prev');
+ V(`<div class="hero">${hero()}</div><div class="card mt"><div class="kicker">Профессия: инженер машинного обучения</div><h2>Эко-Сорт: научи линию отличать годное от брака</h2>
+ <p class="mut mt">Завод перерабатывает пластик, и вручную проверять тысячи предметов в час невозможно. Тебе нужно построить модель, которая сортирует их сама. Модель считается прямо в этой игре, на данных, которые ты очищаешь, размечаешь признаками и настраиваешь.</p>
+ ${say('mentor','h','Привет! Я Дана. В ML нет «правильной кнопки»: каждое решение влияет на метрики, а метрики на людей. У тебя 100 вычислительных кредитов, и каждый запуск и каждая ошибка тратят их.')}
+ <div class="chips"><span class="chip">8 этапов</span><span class="chip">настоящий k-NN</span><span class="chip">данные генерируются заново</span><span class="chip">профиль навыков в конце</span></div>
+ <div class="row mt"><button class="btn pri" id="st">Войти в лабораторию</button><span class="mut small">15–25 минут</span></div></div>`);
+ $('#st').onclick=()=>go(0)}
+
+/* ---------- 1. Задача ---------- */
+const SC=[
+ {t:'Определить, пригоден ли предмет на ленте для переработки: да или нет.',a:0},
+ {t:'Предсказать, сколько тонн пластика привезут на завод в следующем месяце.',a:1},
+ {t:'Разбить поставщиков на группы по составу их мусора, когда заранее никаких групп нет.',a:2}];
+const TYPES=['Классификация','Регрессия','Кластеризация'];
+function st0(){let done=0,part2=false;
+ V(`<div class="card">${head(0,'Постановка задачи')}${say('client','n','Мне нужна система, которая на ленте отличает годный ПЭТ-пластик от брака. Вручную мы больше не справляемся. Можешь сделать?')}<div class="mt">${say('mentor','n','Сначала определим, <b>какой это тип задачи</b>. Сопоставь каждую ситуацию с типом ML-задачи.')}</div>
+ ${SC.map((s,i)=>`<div class="note mt" data-s="${i}"><b>${i+1}.</b> ${s.t}<div class="row mt">${TYPES.map((t,j)=>`<button class="btn sm" data-j="${j}">${t}</button>`).join('')}</div></div>`).join('')}<div id="p2"></div></div>`);
+ document.querySelectorAll('[data-s]').forEach(box=>{const s=SC[+box.dataset.s];box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(box.dataset.ok)return;
+  if(+b.dataset.j==s.a){box.dataset.ok=1;b.classList.add('pri');box.classList.add('good');box.querySelectorAll('button').forEach(x=>x.disabled=true);if(++done==3)metric()}
+  else{mis(0,3);b.disabled=true;b.classList.add('no')}})});
+ function metric(){if(part2)return;part2=true;
+  $('#p2').innerHTML=`<div class="mt">${say('client','t','Главное: одна загрязнённая бутылка в партии чистого сырья портит всю партию. Мне важно, чтобы то, что вы отправили в «Годно», действительно было годным.')}</div><div class="lab mt">Какую метрику поставить во главу угла?</div>
+  <div class="opts" id="mo">${shuffle([['p','Precision (точность выбора): какая доля отобранного как «годное» действительно годная'],['r','Recall (полнота): какая доля всего годного нашлась'],['a','Accuracy (общая доля верных ответов): чем выше, тем лучше']]).map(([k,t])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div><div id="mn"></div>`;
+  document.querySelectorAll('#mo .opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k!='p'){mis(0,3);b.classList.add('no');$('#mn').innerHTML=`<div class="note bad">${k=='r'?'Полнота важна, чтобы не терять годное сырьё, но здесь дороже ошибка в другую сторону: брак в чистой партии.':'Accuracy может быть высокой и при плохой работе, особенно когда классы несбалансированы или цена ошибок разная.'} Выбери главную метрику ещё раз.</div>`;return}
+   b.classList.add('ok');document.querySelectorAll('#mo .opt').forEach(x=>x.disabled=true);
+   setTimeout(()=>finish(0,`<h3>Типы задач</h3><p>Если ответ — категория («годно / брак»), это <b>классификация</b>. Если число — <b>регрессия</b>. Если нужно найти группы без готовых ответов, это <b>кластеризация</b> (обучение без учителя). Для сортировки нужна классификация.</p><h3>Метрика — это бизнес-цель</h3><p><b>Precision</b> = TP / (TP + FP): среди отобранного как «годное» доля реально годного. <b>Recall</b> = TP / (TP + FN): какую долю годного мы нашли. Между ними компромисс. Для завода дороже ложное «годно» (FP), значит, нужна высокая precision, но и recall нельзя ронять до нуля.</p><div class="chips"><span class="chip new">классификация</span><span class="chip new">precision / recall</span><span class="chip new">метрика и бизнес</span></div>`),500)})}}
+
+/* ---------- 2. Данные ---------- */
+function st1(){G.raw=genData();const rows=G.raw,sel=new Set();
+ const X=v=>36+v*4,Y=v=>424-v*3.88,sh=r=>r.y?`<circle class="pt" data-i="${r.id}" cx="${X(r.ir)}" cy="${Y(r.den)}" r="5.5" fill="#38d98a" fill-opacity=".85"/>`:`<rect class="pt" data-i="${r.id}" x="${X(r.ir)-5}" y="${Y(r.den)-5}" width="10" height="10" fill="#ff8a3d" fill-opacity=".85"/>`;
+ let g='';for(let v=0;v<=100;v+=20){g+=`<path d="M${X(v)} 24 V424 M36 ${Y(v)} H436" stroke="#ffffff14"/><text x="${X(v)}" y="444" text-anchor="middle" font-size="11" fill="#8da4cf">${v}</text><text x="28" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8da4cf">${v}</text>`}
+ $('#prev').innerHTML=`<div class="plot" id="pl" style="position:relative"><svg viewBox="0 0 460 460" id="sv" role="img" aria-label="Диаграмма рассеяния: ИК-отклик и плотность">${g}<text x="236" y="458" text-anchor="middle" font-size="12" fill="#b9cbee">ИК-отклик →</text><text x="12" y="14" font-size="12" fill="#b9cbee">↑ Плотность</text>${rows.map(sh).join('')}</svg></div><div class="legend"><span><i style="background:#38d98a;border-radius:50%"></i>годно</span><span><i style="background:#ff8a3d"></i>брак</span><span><i style="border:2px solid #ff4f9a;border-radius:50%"></i>выбрано</span></div><div class="cap">Нажимай на точки или обводи область рамкой</div>`;
+ V(`<div class="card">${head(1,'Очистка данных')}${say('mentor','n','Перед тобой <b>500 замеров</b> с датчиков. Как в любых реальных данных, часть записей испорчена. Найди и удали <b>выбросы</b> (сбои датчика: точки далеко от всех облаков) и <b>ошибки разметки</b> (зелёный круг посреди оранжевых квадратов или наоборот).')}
+ <div class="kpi"><div><b id="ns">0</b><span>выбрано точек</span></div><div><b>${rows.length}</b><span>всего записей</span></div></div>
+ <div class="note mt">Не удаляй хорошие данные: каждая лишняя запись — потерянный пример.</div>
+ <div class="row mt"><button class="btn pri" id="del" disabled>Удалить выбранные</button><button class="btn" id="clr">Снять выделение</button></div><div id="rs"></div></div>`);
+ const sv=$('#sv'),upd=()=>{$('#ns').textContent=sel.size;$('#del').disabled=!sel.size;sv.querySelectorAll('.pt').forEach(e=>e.classList.toggle('sel',sel.has(+e.dataset.i)))};
+ let box=null,st=null;
+ sv.onpointerdown=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i){const n=+i;sel.has(n)?sel.delete(n):sel.add(n);upd();return}
+  const p=svgPt(sv,e);st=p;box=document.createElementNS('http://www.w3.org/2000/svg','rect');box.setAttribute('fill','#38d6ff22');box.setAttribute('stroke','#7fe9d8');box.setAttribute('stroke-dasharray','5 4');sv.append(box);sv.setPointerCapture(e.pointerId)};
+ sv.onpointermove=e=>{if(!box)return;const p=svgPt(sv,e);box.setAttribute('x',Math.min(st.x,p.x));box.setAttribute('y',Math.min(st.y,p.y));box.setAttribute('width',Math.abs(p.x-st.x));box.setAttribute('height',Math.abs(p.y-st.y))};
+ sv.onpointerup=e=>{if(!box)return;const p=svgPt(sv,e),x1=Math.min(st.x,p.x),x2=Math.max(st.x,p.x),y1=Math.min(st.y,p.y),y2=Math.max(st.y,p.y);box.remove();box=null;
+  if(x2-x1>4||y2-y1>4)for(const r of rows){const x=X(r.ir),y=Y(r.den);if(x>=x1&&x<=x2&&y>=y1&&y<=y2)sel.add(r.id)}upd()};
+ sv.onmouseover=e=>{const i=e.target.dataset&&e.target.dataset.i;const pl=$('#pl');let t=$('#tp');if(t)t.remove();if(!i||!pl)return;const r=rows[+i-1];t=document.createElement('div');t.id='tp';t.className='tip mono';t.textContent=`#${r.id} · ИК ${r.ir} · плотн. ${r.den} · ${r.y?'годно':'брак'}`;const b=e.target.getBoundingClientRect(),q=pl.getBoundingClientRect();t.style.left=Math.max(4,b.x-q.x-40)+'px';t.style.top=(b.y-q.y-30)+'px';pl.append(t)};
+ sv.onmouseleave=()=>{const t=$('#tp');if(t)t.remove()};
+ $('#clr').onclick=()=>{sel.clear();upd()};
+ $('#del').onclick=()=>{const errs=rows.filter(r=>r.bad),tp=[...sel].filter(i=>rows[i-1].bad).length,fp=sel.size-tp,fn=errs.length-tp;
+  if(tp<11||fp>3){mis(1);$('#rs').innerHTML=`<div class="note bad"><b>Не принято.</b> Найдено ошибок: ${tp} из ${errs.length}. Удалено хороших записей: ${fp}.<br>${tp<11?'Ты нашёл не всё: ищи и дальние выбросы, и точки «не того цвета» внутри чужих облаков. ':''}${fp>3?'Слишком много хороших данных попало под удаление: смотри внимательнее. ':''}Выделение сброшено, попробуй ещё раз.</div>`;sel.clear();upd();return}
+  G.data=rows.filter(r=>!sel.has(r.id));G.cleanScore=Math.round(100*tp/(errs.length+fp));G.removed={n:sel.size,tp,fp,fn};
+  finish(1,`<h3>Качество данных</h3><p>Удалено записей: <b>${sel.size}</b>. Из них настоящих ошибок: <b>${tp}</b> из ${errs.length}${fp?`, хороших данных потеряно: ${fp}`:''}${fn?`, осталось незамеченных ошибок: ${fn}`:''}. Осталось ${G.data.length} записей.</p><h3>Мусор на входе: мусор на выходе</h3><p><b>Выбросы</b> возникают из-за сбоев датчиков. <b>Шум в разметке</b> — когда человек ошибся с ярлыком. Оба вида портят обучение. Исследование данных перед моделью (<b>EDA</b>) часто занимает больше времени, чем само обучение. С этого начинается работа <b>специалиста по геоданным</b> и любого аналитика.</p><div class="chips"><span class="chip new">выброс</span><span class="chip new">шум разметки</span><span class="chip new">EDA</span></div>`)}}
+
+/* ---------- 3. Признаки ---------- */
+function hist(k,w=130,h=46){const dom=k=='cam'?[1,3,3]:k=='mark'?[0,1,2]:[0,100,12],[lo,hi,nb]=dom,bins=[Array(nb).fill(0),Array(nb).fill(0)];
+ for(const r of G.data){const v=r[k],b=k=='cam'?v-1:k=='mark'?v:Math.min(nb-1,Math.floor((v-lo)/(hi-lo)*nb));bins[r.y][b]++}
+ const mx=Math.max(...bins[0],...bins[1]),bw=w/nb;
+ return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">`+[0,1].map(c=>bins[c].map((n,i)=>`<rect x="${(i*bw+(c?bw*.5:0)).toFixed(1)}" y="${(h-n/mx*(h-4)).toFixed(1)}" width="${(bw*.5-1).toFixed(1)}" height="${(n/mx*(h-4)).toFixed(1)}" fill="${c?'#38d98a':'#ff8a3d'}"/>`).join('')).join('')+`</svg>`}
+function st2(){const sp=splitRows(G.data);G.train=sp.train;G.test=sp.test;const sel=new Set();
+ V(`<div class="card">${head(2,'Выбор признаков')}${say('mentor','n','Теперь решим, <b>какие признаки</b> подавать модели. Гистограммы справа от названия показывают, как признак распределён у годного (зелёный) и брака (оранжевый). Чем меньше они пересекаются, тем он полезнее. Выбери до 4 признаков и запусти пробное обучение.')}
+ <div class="opts" id="fl">${FEATS.map(f=>`<button class="fcard" data-k="${f.k}"><div><b>${f.n}</b><small>${f.d}</small></div>${hist(f.k)}</button>`).join('')}</div>
+ <div class="row sp mt"><span class="mut small" id="fc">Выбрано: 0 из 4</span><div class="row"><button class="btn" id="tr" disabled>Пробное обучение (−3 кр.)</button><button class="btn pri" id="ac" disabled>Принять набор</button></div></div><div id="res"></div><div id="fm"></div></div>`);
+ const upd=()=>{$('#fc').textContent=`Выбрано: ${sel.size} из 4`;$('#tr').disabled=sel.size<1;$('#ac').disabled=sel.size<1;document.querySelectorAll('#fl .fcard').forEach(b=>b.classList.toggle('sel',sel.has(b.dataset.k)))};
+ document.querySelectorAll('#fl .fcard').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<4)sel.add(k);upd()});
+ $('#tr').onclick=()=>{spend(3);const f=[...sel],m=knn(G.train,f),a=accAt(m.labs(G.test),G.test,7),b=accAt(m.labs(honest(G.test)),G.test,7);
+  $('#res').innerHTML=`<div class="kpi"><div><b>${pc(a)}</b><span>на исторических данных (проверка по архиву)</span></div><div><b class="${b<a-.05?'bad':'ok'}">${pc(b)}</b><span>в реальных условиях: камеры переставили, отметок оператора на линии нет</span></div></div>${b<a-.05?`<div class="note warn mt">Разрыв ${Math.round((a-b)*100)} п.п.: модель опирается на то, чего в реальной работе не будет или что случайно совпало.</div>`:''}`};
+ $('#ac').onclick=()=>{const f=[...sel],miss=['ir','den'].filter(k=>!sel.has(k));let msg='';
+  if(sel.has('mark'))msg='<b>Утечка данных.</b> Отметку оператора ставят уже после проверки, то есть когда ответ известен. На линии её не будет, а модель научится просто повторять ответ. На архиве точность почти 100%, в реальности около 50%.';
+  else if(sel.has('cam'))msg='<b>Ложная корреляция.</b> Камера № 3 просто стояла над ящиком с браком. Это совпадение, а не причина. Стоит переставить камеры, и модель сломается.';
+  else if(miss.length)msg=`Без главных признаков (${miss.map(fname).join(', ')}) точность слишком низкая: они сильнее всего разделяют классы на гистограммах.`;
+  if(msg){mis(2);$('#fm').innerHTML=`<div class="note bad">${msg} Выбери другой набор (−6 кр.).</div>`;return}
+  G.feats=f;if(sel.has('hue'))G.pen.hue=1;
+  finish(2,`<h3>Признаки решают всё</h3><p>Выбрано: <b>${f.map(fname).join(', ')}</b>.${sel.has('hue')?' Оттенок почти не несёт информации. Лишние признаки добавляют шум, и модель хуже обобщает.':''}</p><h3>Две главные ловушки</h3><p><b>Утечка данных (data leakage)</b>: в обучение попадает информация, которой не будет в реальной работе. Метрики «в лаборатории» великолепны, а в жизни модель бесполезна. <b>Ложная корреляция</b>: совпадение, которое модель принимает за причину. Поэтому проверять модель нужно на данных, максимально похожих на реальные.</p><p>Подбором признаков (<b>feature engineering</b>) занимается <b>инженер машинного обучения</b>.</p><div class="chips"><span class="chip new">признаки</span><span class="chip new">утечка данных</span><span class="chip new">ложная корреляция</span></div>`)}}
+
+/* ---------- 4. Модель ---------- */
+function curveSVG(trA,teA,k){const W=360,H=170,x=i=>36+i*(W-50)/(KS.length-1),y=v=>H-24-(v-.6)/.42*(H-44),pth=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(clamp(v,.6,1)).toFixed(1)).join(' ');
+ const ki=KS.indexOf(k);let g='';for(const v of [.6,.7,.8,.9,1])g+=`<path d="M36 ${y(v)} H${W-14}" stroke="#ffffff14"/><text x="30" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#8da4cf">${Math.round(v*100)}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Точность на обучении и на тесте в зависимости от k">${g}<path d="${pth(trA)}" fill="none" stroke="#7c9dff" stroke-width="2.5"/><path d="${pth(teA)}" fill="none" stroke="#38d98a" stroke-width="2.5"/><path d="M${x(ki)} 14 V${H-24}" stroke="#ff4f9a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${x(ki)}" cy="${y(clamp(teA[ki],.6,1))}" r="5" fill="#38d98a"/><circle cx="${x(ki)}" cy="${y(clamp(trA[ki],.6,1))}" r="5" fill="#7c9dff"/><text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="#8da4cf">k (число соседей) →</text><text x="40" y="12" font-size="10" fill="#7c9dff">обучение</text><text x="100" y="12" font-size="10" fill="#38d98a">тест</text></svg>`}
+function st3(){const m=knn(G.train,G.feats),ltr=m.labs(G.train),lte=m.labs(G.test);G.model=m;G.lte=lte;
+ const trA=KS.map(k=>accAt(ltr,G.train,k)),teA=KS.map(k=>accAt(lte,G.test,k)),best=Math.max(...teA);G.bestTe=best;
+ const N=50,mu=m.st['*'],cells=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const ir=(i+.5)*2,den=100-(j+.5)*2;cells.push(m.sorted(m.feats.map((f,q)=>f=='ir'?(ir-mu[q][0])/mu[q][1]:f=='den'?(den-mu[q][0])/mu[q][1]:0)))}
+ $('#prev').innerHTML=`<div class="plot"><canvas id="bd" width="400" height="400" style="width:100%;display:block;border-radius:14px"></canvas></div><div class="legend"><span><i style="background:#38d98a"></i>модель считает «годно»</span><span><i style="background:#ff8a3d"></i>«брак»</span><span><i style="border:2px solid #fff;border-radius:50%"></i>тестовые точки</span></div><div class="cap">Границу решений видно в плоскости ИК-отклик × плотность</div>`;
+ let k=1;
+ V(`<div class="card">${head(3,'Обучение модели k-NN')}${say('mentor','n','Модель <b>k ближайших соседей</b> смотрит на k самых похожих предметов из обучающих данных и голосует. Выбери <b>k</b>. При малом k модель запоминает шум (<b>переобучение</b>), при слишком большом становится слишком грубой (<b>недообучение</b>). Найди золотую середину, ориентируясь на <b>тестовую</b> точность.')}
+ <div class="slide mt"><label for="ks">k = <b id="kv">1</b></label><input type="range" id="ks" min="1" max="61" step="2" value="1"><span></span></div>
+ <div class="kpi"><div><b id="k1" class="mono"></b><span>точность на обучении</span></div><div><b id="k2" class="mono"></b><span>точность на тесте</span></div><div><b id="k3" class="mono"></b><span>разрыв (обучение − тест)</span></div></div>
+ <div class="plot mt" style="padding:6px" id="ch"></div><div id="km"></div><div class="row mt"><button class="btn pri" id="fx">Зафиксировать модель</button></div></div>`);
+ const cv=$('#bd'),c=cv.getContext('2d'),cs=cv.width/N;
+ const draw=()=>{const i=KS.indexOf(k);$('#kv').textContent=k;$('#k1').textContent=pc(trA[i]);$('#k2').textContent=pc(teA[i]);const gp=trA[i]-teA[i];$('#k3').textContent=(gp>=0?'+':'')+Math.round(gp*100)+' п.п.';$('#k3').className='mono '+(gp>.08?'bad':'ok');$('#ch').innerHTML=curveSVG(trA,teA,k);
+  for(let q=0;q<cells.length;q++){const p=prob(cells[q],k),a=.15+Math.abs(p-.5)*.7;c.fillStyle=p>=.5?`rgba(56,217,138,${a})`:`rgba(255,138,61,${a})`;c.fillRect((q%N)*cs,Math.floor(q/N)*cs,cs+.5,cs+.5)}
+  const px=r=>r.ir*cv.width/100,py=r=>cv.height-r.den*cv.height/100;for(const r of G.train){c.beginPath();c.fillStyle=r.y?'#1f9e63':'#d9691f';c.arc(px(r),py(r),2.6,0,7);c.fill()}
+  for(const r of G.test){c.beginPath();c.fillStyle=r.y?'#38d98a':'#ff8a3d';c.strokeStyle='#fff';c.lineWidth=1.6;c.arc(px(r),py(r),4.4,0,7);c.fill();c.stroke()}};
+ $('#ks').oninput=e=>{k=+e.target.value;draw()};draw();
+ $('#fx').onclick=()=>{const i=KS.indexOf(k),gp=trA[i]-teA[i];let msg='';
+  if(k<5)msg=`<b>Переобучение.</b> При k=${k} на обучении ${pc(trA[i])}, а на тесте ${pc(teA[i])}: модель запомнила шум и ошибочные точки. Граница дёрганая, видно «островки».`;
+  else if(teA[i]<best-.05)msg=`<b>Модель настроена неудачно.</b> На тесте ${pc(teA[i])}, а лучшие значения k дают около ${pc(best)}. Посмотри на кривую: где тест держится на максимуме?`;
+  else if(gp>.08)msg=`Разрыв между обучением и тестом ${Math.round(gp*100)} п.п. — это признак переобучения. Попробуй увеличить k.`;
+  if(msg){mis(3);$('#km').innerHTML=`<div class="note bad">${msg} (−6 кр.)</div>`;return}
+  G.k=k;G.testAcc=teA[i];G.trainAcc=trA[i];
+  finish(3,`<h3>Переобучение и обобщение</h3><p>Выбрано k = <b>${k}</b>: на обучении ${pc(trA[i])}, на тесте <b>${pc(teA[i])}</b>. Настоящее качество модели измеряют только на данных, которые она <b>не видела при обучении</b>, поэтому тестовую выборку никогда не используют для подгонки.</p><h3>Гиперпараметры</h3><p><b>k</b> — это <b>гиперпараметр</b>: его выбирает человек, а не алгоритм. Подбор гиперпараметров по кривым «обучение / тест» — повседневная работа <b>инженера машинного обучения</b>.</p><div class="chips"><span class="chip new">переобучение</span><span class="chip new">обобщение</span><span class="chip new">train / test</span><span class="chip new">гиперпараметр</span></div>`)}}
+
+/* ---------- 5. Метрики ---------- */
+function st4(){const probs=G.lte.map(L=>prob(L,G.k));G.probs=probs;
+ let pm=.92,rm=.70;const feas=()=>{for(let i=0;i<=G.k;i++){const c=confusion(probs,G.test,i/G.k);if(c.prec>=pm&&c.rec>=rm)return true}return false};
+ while(!feas()&&pm>.84){pm=+(pm-.02).toFixed(2);if(rm>.62)rm=+(rm-.02).toFixed(2)}G.pm=pm;G.rm=rm;
+ const W=360,H=300,x=r=>40+r*(W-56),y=p=>H-34-(p-.5)/.5*(H-60);
+ const pts=Array.from({length:101},(_,i)=>{const c=confusion(probs,G.test,i/100);return [c.rec,c.prec]});
+ const curve=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(clamp(p[1],.5,1)).toFixed(1)).join(' ');
+ let g='';for(const v of [.5,.6,.7,.8,.9,1])g+=`<path d="M40 ${y(v)} H${W-16}" stroke="#ffffff14"/><text x="34" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#8da4cf">${Math.round(v*100)}</text>`;
+ for(const v of [0,.2,.4,.6,.8,1])g+=`<text x="${x(v)}" y="${H-18}" text-anchor="middle" font-size="10" fill="#8da4cf">${Math.round(v*100)}</text>`;
+ const draw=thr=>{const c=confusion(probs,G.test,thr);return {c,svg:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Кривая precision-recall">${g}<rect x="${x(rm)}" y="${y(1)}" width="${x(1)-x(rm)}" height="${y(pm)-y(1)}" fill="#38d98a" fill-opacity=".18" stroke="#38d98a" stroke-dasharray="5 4"/><path d="${curve}" fill="none" stroke="#7c9dff" stroke-width="2.5"/><circle cx="${x(c.rec)}" cy="${y(clamp(c.prec,.5,1))}" r="7" fill="#ff4f9a" stroke="#fff" stroke-width="2"/><text x="${W/2}" y="${H-3}" text-anchor="middle" font-size="11" fill="#b9cbee">Recall (полнота), % →</text><text x="12" y="14" font-size="11" fill="#b9cbee">↑ Precision, %</text><text x="${x(rm)+6}" y="${y(1)+14}" font-size="10" fill="#7dffb8">цель заказчика</text></svg>`}};
+ $('#prev').innerHTML=`<div class="plot" id="pr" style="padding:6px"></div><div class="cap">Розовая точка — текущий порог. Нужно попасть в зелёную область</div>`;
+ let thr=.5;
+ V(`<div class="card">${head(4,'Метрики и порог решения')}${say('client','n',`Мои требования: из того, что вы отправили в «Годно», годными должно быть <b>не менее ${pc(pm)}</b>. И при этом хотя бы <b>${pc(rm)}</b> всего годного пластика не должно уйти в отходы.`)}<div class="mt">${say('mentor','n','Модель выдаёт <b>вероятность</b> того, что предмет годный. А <b>порог</b> превращает её в решение. Подвигай его: чем выше порог, тем осторожнее модель.')}</div>
+ <div class="slide mt"><label for="th">Порог = <b id="tv">0.50</b></label><input type="range" id="th" min="0" max="1" step=".01" value=".5"><span></span></div>
+ <div class="kpi"><div><b id="m1" class="mono"></b><span>precision</span></div><div><b id="m2" class="mono"></b><span>recall</span></div><div><b id="m3" class="mono"></b><span>F1</span></div><div><b id="m4" class="mono"></b><span>accuracy</span></div></div>
+ <div class="cm"><div class="h"></div><div class="h">предсказано «годно»</div><div class="h">предсказано «брак»</div><div class="h">на самом деле годно</div><div class="tp" id="cTP"></div><div class="fn" id="cFN"></div><div class="h">на самом деле брак</div><div class="fp" id="cFP"></div><div class="tn" id="cTN"></div></div>
+ <div id="tm"></div><div class="row mt"><button class="btn pri" id="fx">Зафиксировать порог</button></div></div>`);
+ const upd=()=>{const {c,svg}=draw(thr);$('#pr').innerHTML=svg;$('#tv').textContent=thr.toFixed(2);const acc=(c.tp+c.tn)/G.test.length,f1=c.prec+c.rec?2*c.prec*c.rec/(c.prec+c.rec):0;
+  $('#m1').textContent=pc(c.prec);$('#m1').className='mono '+(c.prec>=pm?'ok':'bad');$('#m2').textContent=pc(c.rec);$('#m2').className='mono '+(c.rec>=rm?'ok':'bad');$('#m3').textContent=pc(f1);$('#m4').textContent=pc(acc);
+  $('#cTP').innerHTML=`<b>${c.tp}</b><br>TP`;$('#cFN').innerHTML=`<b>${c.fn}</b><br>FN (потеряли годное)`;$('#cFP').innerHTML=`<b>${c.fp}</b><br>FP (брак в «годно»)`;$('#cTN').innerHTML=`<b>${c.tn}</b><br>TN`;G.cur=c};
+ $('#th').oninput=e=>{thr=+e.target.value;upd()};upd();
+ $('#fx').onclick=()=>{const c=G.cur;let msg='';if(c.prec<pm)msg=`Precision ${pc(c.prec)} ниже требуемых ${pc(pm)}: в «Годно» попадает слишком много брака.`;else if(c.rec<rm)msg=`Recall ${pc(c.rec)} ниже ${pc(rm)}: порог слишком строгий, годный пластик уходит в отходы.`;
+  if(msg){mis(4);$('#tm').innerHTML=`<div class="note bad">${msg} (−6 кр.)</div>`;return}
+  G.thr=thr;G.conf={...c};shiftSim(thr,pm,rm,()=>finish(4,`<h3>Компромисс precision / recall</h3><p>При пороге <b>${thr.toFixed(2)}</b>: precision <b>${pc(c.prec)}</b>, recall <b>${pc(c.rec)}</b>. Повышая порог, мы получаем меньше ложных срабатываний (FP), но теряем часть годного (FN). Идеального порога нет: его выбирают из <b>цены ошибки</b> в конкретной задаче.</p><h3>Матрица ошибок</h3><p>В медицине, на дорогах, в безопасности цена ошибок разная. Поэтому с метриками работают очень внимательно. Похожий подход нужен <b>инженеру беспилотных систем</b>: там пропуск препятствия стоит иначе, чем лишнее торможение.</p><div class="chips"><span class="chip new">матрица ошибок</span><span class="chip new">precision / recall</span><span class="chip new">порог</span><span class="chip new">F1</span></div>`))}}
+
+/* ---------- Пробная смена (живая симуляция) ---------- */
+function shiftSim(thr0,pm,rm,done){
+ const r=rng(77),idx=G.test.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const N=60,seq=idx.slice(0,N),kinds=['bottle','can','jar','bag'];let timer=null,thr=thr0;
+ V(`<div class="card">${head(4,'Пробная смена')}${say('client','n','Порог подобран. Теперь проверим его в деле: одна смена на реальной ленте. Каждая бутылка в «Годно», в которой оказался брак, портит партию и стоит нам <b>60 ₽</b>.')}
+ <div class="plot mt" style="padding:6px"><svg id="ln" viewBox="0 0 600 190" role="img" aria-label="Живая сортировочная линия"><rect width="600" height="190" rx="12" fill="#0b1830"/>
+  <rect x="10" y="96" width="470" height="14" rx="7" fill="#2a3858"/><path d="M16 103 H474" stroke="#8a9cc4" stroke-width="3" stroke-dasharray="16 18" class="belt"/>
+  <path d="M300 30 V96" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 4"/><rect x="270" y="14" width="60" height="22" rx="8" fill="#0a1224" stroke="#7fe9d8"/><text x="300" y="30" text-anchor="middle" font-size="11" fill="#7fe9d8" font-family="Consolas,monospace">модель</text>
+  <rect x="490" y="70" width="100" height="70" rx="10" fill="#10331f" stroke="#38d98a" stroke-width="2"/><text x="540" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#7dffb8">ГОДНО</text><text id="bg" x="540" y="124" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">0</text>
+  <rect x="240" y="140" width="120" height="44" rx="10" fill="#3a2414" stroke="#ff8a3d" stroke-width="2"/><text x="300" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#ffb27a">ОТХОДЫ</text><text id="bw" x="300" y="177" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">0</text>
+  <g id="fl"></g></svg></div>
+ <div class="slide mt"><label for="th2">Порог = <b id="tv2">${thr.toFixed(2)}</b></label><input type="range" id="th2" min="0" max="1" step=".01" value="${thr}"><span></span></div>
+ <div class="kpi"><div><b id="s1" class="mono">0 ₽</b><span>прибыль смены</span></div><div><b id="s2" class="mono">0</b><span>брака в «Годно»</span></div><div><b id="s3" class="mono">0</b><span>годного потеряно</span></div><div><b id="s4" class="mono">0 / ${N}</b><span>обработано</span></div></div>
+ <div id="sm"></div><div class="row mt"><button class="btn pri" id="go2">Запустить смену</button><button class="btn" id="sk" style="display:none">Принять и продолжить</button></div><div class="cap">Порог можно двигать прямо во время смены. Это только проба: зафиксированный порог ${thr0.toFixed(2)} не изменится.</div></div>`);
+ const ln=$('#ln'),fl=$('#fl');let tp,fp,fn,tn,profit,n,items;
+ const kpi=()=>{$('#s1').textContent=(profit>=0?'+':'')+profit+' ₽';$('#s1').className='mono '+(profit>=0?'ok':'bad');$('#s2').textContent=fp;$('#s2').className='mono '+(fp>2?'bad':'ok');$('#s3').textContent=fn;$('#s4').textContent=n+' / '+N;$('#bg').textContent=tp+fp;$('#bw').textContent=tn+fn};
+ const pop=(x,y,t,c)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('text-anchor','middle');e.setAttribute('font-size','15');e.setAttribute('font-weight','800');e.setAttribute('fill',c);e.textContent=t;e.style.transition='transform 1s,opacity 1s';fl.append(e);requestAnimationFrame(()=>{e.style.transform='translateY(-26px)';e.style.opacity='0'});setTimeout(()=>e.remove(),1100)};
+ $('#th2').oninput=e=>{thr=+e.target.value;$('#tv2').textContent=thr.toFixed(2)};
+ function start(){clearInterval(timer);fl.innerHTML='';tp=fp=fn=tn=profit=n=0;items=[];let sp=0,last=performance.now();$('#sm').innerHTML='';$('#go2').disabled=true;$('#sk').style.display='none';kpi();
+  const spawn=()=>{if(sp>=N)return;const t=seq[sp++],row=G.test[t],g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=item(kinds[t%4],0,0,.8);const lb=document.createElementNS('http://www.w3.org/2000/svg','text');lb.setAttribute('y','-52');lb.setAttribute('text-anchor','middle');lb.setAttribute('font-size','11');lb.setAttribute('fill','#7fe9d8');lb.setAttribute('font-family','Consolas,monospace');lb.textContent='';g.append(lb);fl.append(g);items.push({g,lb,x:14,y:96,row,p:G.probs[t],st:0})};
+  let sn=0;
+  timer=setInterval(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;sn+=dt;if(sn>.55){sn=0;spawn()}
+   for(const it of items){if(it.st==3)continue;
+    if(it.st==0){it.x+=150*dt;if(it.x>=300){it.st=1;const ok=it.p>=thr;it.ok=ok;it.lb.textContent=it.p.toFixed(2);const y=it.row.y;
+      if(ok&&y)tp++;else if(ok&&!y)fp++;else if(!ok&&y)fn++;else tn++;n++;
+      if(ok&&!y){profit-=60;pop(540,64,'−60 ₽','#ff5a6e');$('#sm').innerHTML='<div class="note bad mt"><b>Брак ушёл в «Годно»!</b> Партия испорчена.</div>'}
+      else if(ok){profit+=10;pop(540,64,'+10','#7dffb8')}else if(y){profit-=10;pop(300,134,'−10','#ffb27a')}else{profit+=2;pop(300,134,'+2','#7dffb8')}
+      kpi()}}
+    else if(it.st==1){if(it.ok){it.x+=150*dt;if(it.x>=520){it.st=3;it.g.remove()}}else{it.y+=120*dt;if(it.y>=140){it.st=3;it.g.remove()}}}
+    it.g.setAttribute('transform',`translate(${it.x} ${it.y})`)}
+   if(sp>=N&&n>=N&&items.every(i=>i.st==3)){clearInterval(timer);end()}},33)}
+ function end(){const P=tp+fp?tp/(tp+fp):1,R=tp+fn?tp/(tp+fn):1,okP=P>=pm-.04,okR=R>=rm-.06;
+  $('#sm').innerHTML=`<div class="note ${okP&&okR?'good':'warn'} mt"><b>Смена закончена.</b> Прибыль <b>${profit>=0?'+':''}${profit} ₽</b>. Precision смены ${pc(P)}, recall ${pc(R)}. ${fp?`Брака в «Годно»: ${fp}.`:'Ни одного брака в «Годно».'} ${okP&&okR?'Тимур доволен: партии чистые, годное почти не теряется.':'Тимур хмурится: на новой смене цифры немного отличаются от тестовых. Попробуй сдвинуть порог и запустить смену ещё раз.'}</div>`;
+  $('#go2').disabled=false;$('#go2').textContent='Ещё смена';$('#sk').style.display=''}
+ $('#go2').onclick=start;$('#sk').onclick=()=>{clearInterval(timer);done()}}
+
+/* ---------- 6. Справедливость ---------- */
+function audit(src,seed){const r=rng(seed),o=[];for(let i=0;i<200;i++)o.push(genRow(r,30000+i,src));return o}
+function fairEval(cfg){G.aA=G.aA||audit('A',301);G.aB=G.aB||audit('B',302);const tr=cfg.extra?G.train.concat(genExtraB()):G.train,m=knn(tr,G.feats,{perSrc:cfg.per});
+ return {A:accAt(m.labs(G.aA),G.aA,G.k),B:accAt(m.labs(G.aB),G.aB,G.k)}}
+function st5(){const cfg={per:0,extra:0};let flagged=0;
+ const bars=r=>`<div class="bars"><div class="bar2"><span>Завод А</span><div class="tr"><i style="width:${r.A*100}%;background:#38d98a"></i></div><b class="mono">${pc(r.A)}</b></div><div class="bar2"><span>Завод Б</span><div class="tr"><i style="width:${r.B*100}%;background:${r.A-r.B>.08||r.B<.78?'#ff5a6e':'#38d98a'}"></i></div><b class="mono">${pc(r.B)}</b></div></div>`;
+ V(`<div class="card">${head(5,'Справедливость и смещение')}${say('client','w','Модель запускают и на втором, новом заводе, «Б». Там другая подсветка и датчики. Но у вас же общая точность высокая, значит, всё в порядке?')}<div class="mt">${say('mentor','t','Общая точность скрывает проблемы. Проверь качество <b>отдельно по каждому заводу</b> на независимых аудиторских выборках (по 200 предметов).')}</div>
+ <div class="note mt"><b>Общая точность на тесте:</b> <span class="mono">${pc(G.testAcc)}</span>. Выглядит отлично.</div><div id="br"></div>
+ <div class="lab mt">Что делаем?</div><div class="opts" id="ac">
+ <button class="opt cb" data-a="per"><i></i><span>Нормализовать признаки отдельно для каждого завода<small>−3 кр. · датчики с разной подсветкой дают сдвинутые значения</small></span></button>
+ <button class="opt cb" data-a="extra"><i></i><span>Собрать и разметить ещё 80 образцов с завода Б<small>−8 кр. · добавим примеры «чужих» условий в обучение</small></span></button>
+ <button class="opt cb" data-a="hide"><i></i><span>Оставить как есть: средняя точность хорошая<small>ничего не тратим</small></span></button>
+ <button class="opt cb" data-a="cut"><i></i><span>Тихо отключить завод Б от модели и не сообщать<small>проблема исчезнет из отчётов</small></span></button></div><div id="fm"></div>
+ <div class="row mt"><button class="btn pri" id="ok">Принять модель</button></div></div>`);
+ const show=()=>{G.fair=fairEval(cfg);$('#br').innerHTML=bars(G.fair)};show();
+ document.querySelectorAll('#ac .opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+  if(a=='hide'||a=='cut'){if(!b.dataset.f){b.dataset.f=1;flagged++;mis(5,4)}b.classList.add('no');$('#fm').innerHTML=`<div class="note bad"><b>Так нельзя.</b> ${a=='hide'?'Средняя цифра прячет группу, для которой модель работает заметно хуже. Именно так возникает предвзятость системы.':'Скрытое отключение — это не решение, а сокрытие проблемы. Об ограничениях модели нужно говорить открыто.'}</div>`;return}
+  if(cfg[a]){return}cfg[a]=1;spend(a=='extra'?8:3);b.classList.add('sel');b.querySelector('i').textContent='✓';show()});
+ $('#ok').onclick=()=>{const r=G.fair,gap=r.A-r.B;
+  if(r.B<.78||gap>.08){mis(5,2);$('#fm').innerHTML=`<div class="note bad">Завод Б всё ещё отстаёт: ${pc(r.B)} против ${pc(r.A)} у завода А. Допустимый разрыв до 8 п.п., а точность на Б не ниже 78%. Попробуй другое сочетание мер.</div>`;return}
+  G.cfg={...cfg};finish(5,`<h3>Смещение (bias)</h3><p>Для завода А точность <b>${pc(r.A)}</b>, для завода Б <b>${pc(r.B)}</b>. Причина — <b>сдвиг распределения</b>: показания датчиков на заводе Б в среднем ниже, а модель училась в основном на данных завода А.</p><p>Помогли: ${[cfg.per?'нормализация по источникам':'',cfg.extra?'дополнительные данные с завода Б':''].filter(Boolean).join(' и ')}. Заметь: одни лишь дополнительные данные дают не всё, часто нужны и инженерные меры.</p><h3>Этика ИИ</h3><p>Оценивать модель нужно <b>по группам</b>, а не только в среднем, и честно писать об ограничениях. Этим занимается <b>специалист по этичному ИИ</b>.</p><div class="chips"><span class="chip new">смещение (bias)</span><span class="chip new">сдвиг распределения</span><span class="chip new">оценка по группам</span></div>`)}}
+
+/* ---------- 7. Запуск ---------- */
+const BL={sens:'Камера и датчики',pre:'Предобработка: очистка и нормализация',model:'Модель: оценка вероятности',thr:'Порог: решение «годно / брак»',act:'Манипулятор сбрасывает предмет',log:'Журнал: запись решений и признаков'};
+function st6(){let ord=[];
+ V(`<div class="card">${head(6,'Запуск на линии')}${say('mentor','n','Модель готова, но самой по себе она не сортирует мусор. Собери <b>конвейер обработки</b>: расставь блоки в правильном порядке, нажимая на них. Нажми на занятую ячейку, чтобы убрать блок.')}
+ <div class="pipe" id="sl"></div><div class="row mt" id="bk">${shuffle(Object.keys(BL)).map(k=>`<button class="blk" data-k="${k}">${BL[k]}</button>`).join('')}</div><div id="pm"></div><div class="row mt"><button class="btn pri" id="ck">Проверить конвейер</button></div><div id="p2"></div></div>`);
+ const draw=()=>{$('#sl').innerHTML=Array.from({length:6},(_,i)=>`<button class="slot ${ord[i]?'f':''}" data-i="${i}"><span class="n">${i+1}</span>${ord[i]?BL[ord[i]]:'пусто'}</button>`).join('');
+  document.querySelectorAll('#bk .blk').forEach(b=>b.disabled=ord.includes(b.dataset.k));
+  document.querySelectorAll('#sl .slot').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(ord[i]){ord.splice(i,1);draw()}})};
+ document.querySelectorAll('#bk .blk').forEach(b=>b.onclick=()=>{if(ord.length<6){ord.push(b.dataset.k);draw()}});draw();
+ $('#ck').onclick=()=>{const p=k=>ord.indexOf(k);let msg='';
+  if(ord.length<6)msg='Расставь все шесть блоков.';
+  else if(!(p('sens')<p('pre')&&p('pre')<p('model')&&p('model')<p('thr')&&p('thr')<p('act')))msg='Порядок нарушен. Данные идут по цепочке: датчики → предобработка → модель → порог → манипулятор. Предобработка нужна до модели, а решение по порогу до команды манипулятору.';
+  else if(p('log')<p('model'))msg='Журнал фиксирует решения модели, а значит, должен стоять после модели (в нём нужны её вероятности).';
+  if(msg){if(ord.length==6)mis(6,4);$('#pm').innerHTML=`<div class="note bad">${msg}</div>`;return}
+  $('#ck').disabled=true;$('#pm').innerHTML='<div class="note good">Конвейер собран верно.</div>';deploy()};
+ function deploy(){$('#p2').innerHTML=`<div class="mt">${say('client','t','Предмет проезжает мимо манипулятора за 50 миллисекунд. Где будет работать модель?')}</div><div class="opts" id="dp">
+  <button class="opt" data-d="cloud"><b>В облаке</b><small class="mono">8 мс камера + 120 мс сеть + 15 мс модель + 5 мс решение ≈ 148 мс</small></button>
+  <button class="opt" data-d="edge"><b>Прямо на линии (edge), без связи с облаком</b><small class="mono">8 + 5 + 4 мс ≈ 17 мс · но нет общего журнала и обновлять модель придётся вручную</small></button>
+  <button class="opt" data-d="hyb"><b>Гибрид: решения на линии, журнал и переобучение в облаке</b><small class="mono">решение ≈ 17 мс · журнал отправляется асинхронно</small></button></div><div id="dm"></div>`;
+  let busy=0;const LAT={cloud:148,edge:17,hyb:17};document.querySelectorAll('#dp .opt').forEach(b=>b.onclick=()=>{if(busy||b.disabled)return;busy=1;race(LAT[b.dataset.d],()=>{busy=0;handle(b)})});
+  const handle=b=>{const d=b.dataset.d;
+   if(d=='cloud'){mis(6,4);b.classList.add('no');$('#dm').innerHTML='<div class="note bad">148 мс против бюджета 50 мс: предмет уедет раньше, чем придёт решение. Облако не подходит для решений в реальном времени.</div>';return}
+   if(d=='edge'){mis(6,2);b.classList.add('no');$('#dm').innerHTML='<div class="note warn">По скорости подходит, но без общего журнала вы не увидите, как модель работает через месяц, и не сможете её переобучать. Есть вариант лучше.</div>';return}
+   b.classList.add('ok');document.querySelectorAll('#dp .opt').forEach(x=>x.disabled=true);
+   setTimeout(()=>finish(6,`<h3>От модели к системе</h3><p>Модель — лишь один блок из шести. Вокруг неё: сбор данных, предобработка, решающее правило, исполнитель и <b>журналирование</b>.</p><h3>Edge и облако</h3><p><b>Edge-вычисления</b> (на устройстве) дают малую задержку и работают без сети. <b>Облако</b> даёт мощность, хранение и удобное переобучение. Гибридная схема объединяет оба подхода, и именно такие решения проектирует <b>архитектор облачных решений</b>.</p><div class="chips"><span class="chip new">пайплайн</span><span class="chip new">задержка (latency)</span><span class="chip new">edge / облако</span><span class="chip new">логирование</span></div>`),500)};}}
+
+/* ---------- Гонка задержки ---------- */
+function race(lat,cb){const X0=30,XA=300,XE=560,T=2.6,ta=(XA-X0)/(XE-X0)*T,xd=X0+lat/50*(XA-X0),late=lat>50;
+ $('#dm').innerHTML=`<div class="plot mt" style="padding:6px"><svg viewBox="0 0 600 130" role="img" aria-label="Предмет едет к манипулятору, пока модель принимает решение"><rect width="600" height="130" rx="12" fill="#0b1830"/>
+ <rect x="10" y="88" width="580" height="12" rx="6" fill="#2a3858"/>
+ <rect x="${XA-14}" y="22" width="28" height="60" rx="6" fill="${late?'#5a2a35':'#163a3a'}" id="arm" stroke="#7fe9d8"/><text x="${XA}" y="16" text-anchor="middle" font-size="11" fill="#b9cbee">манипулятор (50 мс)</text>
+ <g id="rit" style="transform:translate(${X0}px,88px);transition:transform ${T}s linear"><g transform="scale(.9)">${item('bottle',0,0,1)}</g></g>
+ ${late?'':`<g style="opacity:0;transition:opacity .2s ${(xd-X0)/(XE-X0)*T}s" id="rf"><rect x="${xd-44}" y="104" width="88" height="20" rx="8" fill="#10331f" stroke="#38d98a"/><text x="${xd}" y="118" text-anchor="middle" font-size="11" fill="#7dffb8" font-family="Consolas,monospace">решение ${lat} мс</text></g>`}
+ ${late?`<text x="580" y="118" text-anchor="end" font-size="11" fill="#ff8a8a" font-family="Consolas,monospace">решение будет только через ${lat} мс →</text>`:''}</svg></div>`;
+ const it=$('#rit');$('#dm').scrollIntoView({block:'center',behavior:'smooth'});requestAnimationFrame(()=>requestAnimationFrame(()=>{it.style.transform=`translate(${XE}px,88px)`;const f=$('#rf');if(f)f.style.opacity=1}));
+ setTimeout(()=>{const a=$('#arm');if(a)a.setAttribute('fill',late?'#a22':'#1f9e63')},ta*1000);
+ setTimeout(cb,T*1000+300)}
+
+/* ---------- 8. Мониторинг ---------- */
+const WK=[93,94,93,95,94,93,94,84,78,77,76,77];
+function st7(){let step=0;
+ const chart=sel=>{const W=420,H=210,bw=26,x=i=>36+i*32;return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Точность модели по неделям">${[60,70,80,90,100].map(v=>`<path d="M32 ${H-24-(v-60)/40*(H-50)} H${W-8}" stroke="#ffffff14"/><text x="28" y="${H-20-(v-60)/40*(H-50)}" text-anchor="end" font-size="10" fill="#8da4cf">${v}</text>`).join('')}
+  ${WK.map((v,i)=>{const h=(v-60)/40*(H-50);return `<g class="week${sel?'':' grow'}" style="--d:${i*.12}s" data-w="${i+1}" tabindex="0" role="button" aria-label="Неделя ${i+1}: ${v}%"><rect x="${x(i)}" y="${H-24-h}" width="${bw}" height="${h}" rx="4" fill="${sel==i+1?'#ff4f9a':v<90?'#c7524a':'#3b82f6'}"/><text x="${x(i)+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#8da4cf">${i+1}</text><text x="${x(i)+bw/2}" y="${H-28-h}" text-anchor="middle" font-size="10" fill="#dbe6ff">${v}</text></g>`}).join('')}
+  <path d="M32 ${H-24-(90-60)/40*(H-50)} H${W-8}" stroke="#ffb020" stroke-dasharray="6 4" stroke-width="2"/><text x="${W-10}" y="${H-28-(90-60)/40*(H-50)}" text-anchor="end" font-size="10" fill="#ffb020">порог тревоги 90%</text></svg>`};
+ V(`<div class="card">${head(7,'Мониторинг: модель в эксплуатации')}${say('client','w','Прошло три месяца. Руководитель смены жалуется: брака в «годном» стало заметно больше, хотя вы же всё проверили!')}<div class="mt">${say('mentor','t','Так бывает: <b>мир меняется, а модель нет</b>. Посмотри на график точности по неделям (по выборочной ручной проверке). Нажми на <b>первую неделю</b>, когда точность упала ниже порога тревоги.')}</div><div class="plot mt" style="padding:6px" id="wk">${chart(0)}</div><div id="s2"></div></div>`);
+ const bind=()=>document.querySelectorAll('.week').forEach(w=>{const h=()=>{if(step)return;const n=+w.dataset.w;
+  if(n!=8){mis(7,3);$('#s2').innerHTML=`<div class="note bad">${n<8?'Здесь точность ещё в норме.':'Падение началось раньше этой недели.'} Ищи первую неделю ниже порога (3 кр.).</div>`;return}
+  step=1;$('#wk').innerHTML=chart(8);diag()};w.onclick=h;w.onkeydown=e=>{if(e.key=='Enter'||e.key==' ')h()}});bind();
+ function diag(){const r=rng(5),A=[],B=[];for(let i=0;i<400;i++){const y=r()<.5;A.push(clip(gauss(r)*14+(y?64:40)));B.push(clip(gauss(r)*14+(y?64:40)+16))}
+  const hs=a=>{const b=Array(10).fill(0);a.forEach(v=>b[Math.min(9,Math.floor(v/10))]++);return b},ha=hs(A),hb=hs(B),mx=Math.max(...ha,...hb);
+  const hsvg=`<svg viewBox="0 0 360 150" role="img" aria-label="Распределение ИК-отклика до и после">${ha.map((n,i)=>`<rect x="${20+i*32}" y="${130-n/mx*110}" width="30" height="${n/mx*110}" fill="#3b82f6" fill-opacity=".7"/>`).join('')}${hb.map((n,i)=>`<rect x="${20+i*32}" y="${130-n/mx*110}" width="30" height="${n/mx*110}" fill="none" stroke="#ffb020" stroke-width="2.5"/>`).join('')}<text x="20" y="146" font-size="10" fill="#8da4cf">ИК-отклик: 0 → 100</text><text x="360" y="12" text-anchor="end" font-size="11" fill="#ffb020">оранжевый контур — недели 8–12</text><text x="360" y="26" text-anchor="end" font-size="11" fill="#7ea7ff">синий — недели 1–7</text></svg>`;
+  $('#s2').innerHTML=`<div class="note good mt">Неделя 8: верно. Именно тогда точность упала ниже порога.</div><div class="lab mt">Распределение главного признака (ИК-отклик) до и после</div><div class="plot" style="padding:6px">${hsvg}</div>
+  <div class="lab mt">Что произошло?</div><div class="opts" id="dg">${shuffle([['drift','Сдвиг данных: у поставщика поменялась упаковка, и значения ИК-отклика сместились. Форма та же, но всё правее.'],['cam','Сломалась камера: значения были бы хаотичными или пустыми, а здесь распределение просто сдвинулось целиком.'],['bug','В код модели закралась ошибка: тогда сломались бы и недели, когда входные данные были в норме, а не только после изменения.']]).map(([k,t])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div><div id="s3"></div>`;
+  document.querySelectorAll('#dg .opt').forEach(b=>b.onclick=()=>{if(b.dataset.k!='drift'){mis(7,4);b.classList.add('no');$('#s3').innerHTML='<div class="note bad">Посмотри на гистограммы: форма распределения почти та же, но вся сдвинулась вправо. Что это за явление?</div>';return}
+   b.classList.add('ok');document.querySelectorAll('#dg .opt').forEach(x=>x.disabled=true);acts()})}
+ function acts(){const sel=new Set();$('#s3').innerHTML=`<div class="note good">Верно. Это <b>дрейф данных (data drift)</b>.</div><div class="lab mt">Выбери ровно 2 действия</div><div class="opts" id="ap">${shuffle([['re','Собрать свежие размеченные данные с новой упаковкой и переобучить модель',1],['al','Настроить автоматический алерт на сдвиг распределения признаков',1],['th','Поднять порог до 0.99, чтобы ошибки не были видны',0],['off','Отключить мониторинг, чтобы он не пугал руководство',0]]).map(([k,t,g])=>`<button class="opt cb" data-k="${k}" data-g="${g}"><i></i><span>${t}</span></button>`).join('')}</div><div class="row mt"><button class="btn pri" id="ap2" disabled>Применить</button></div><div id="s4"></div>`;
+  document.querySelectorAll('#ap .opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.has(k)){sel.delete(k);b.classList.remove('sel');b.querySelector('i').textContent=''}else if(sel.size<2){sel.add(k);b.classList.add('sel');b.querySelector('i').textContent='✓'}$('#ap2').disabled=sel.size!=2});
+  $('#ap2').onclick=()=>{const bad=[...sel].filter(k=>k=='th'||k=='off');if(bad.length){mis(7,5);$('#s4').innerHTML=`<div class="note bad">${bad.includes('th')?'Порог 0.99 почти ничего не пропустит в «Годно»: вы потеряете почти весь годный пластик, и это лишь прячет проблему. ':''}${bad.includes('off')?'Без мониторинга вы просто перестанете видеть поломки. ':''}Подумай, как устранить причину.</div>`;return}
+   finish(7,`<h3>Дрейф данных</h3><p>Модель обучена на прошлом, а мир меняется: новые поставщики, сезоны, оборудование. Поэтому модель в эксплуатации нужно <b>мониторить</b>: следить и за метриками, и за распределением входных данных, а при сдвиге переобучать на свежих данных.</p><h3>MLOps</h3><p>Эксплуатацию моделей (версии, журналы, переобучение, алерты) называют <b>MLOps</b>. Это та часть работы, о которой почти не рассказывают в учебниках, но без неё модели быстро «протухают».</p><div class="chips"><span class="chip new">дрейф данных</span><span class="chip new">MLOps</span><span class="chip new">мониторинг</span><span class="chip new">переобучение</span></div>`)}}}
+
+/* ---------- Финал ---------- */
+function radar(v,labels){const cx=130,cy=120,R=80,pt=(i,k)=>{const a=(-90+i*60)*Math.PI/180;return [cx+R*k*Math.cos(a),cy+R*k*Math.sin(a)]};
+ let s=`<svg viewBox="-24 0 308 240" role="img" aria-label="Радар навыков">`;for(const k of [.25,.5,.75,1])s+=`<polygon points="${v.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#27426b"/>`;
+ v.forEach((_,i)=>{const [x,y]=pt(i,1);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#27426b"/>`});
+ s+=`<polygon points="${v.map((x,i)=>pt(i,x/100).join(',')).join(' ')}" fill="#2dd4bf44" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>`;
+ v.forEach((x,i)=>{const [a,b]=pt(i,x/100);s+=`<circle cx="${a}" cy="${b}" r="4" fill="#7fe9d8"/>`;const [lx,ly]=pt(i,1.3);s+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#d8e6ff" font-family="Segoe UI,Arial,sans-serif">${labels[i]}</text>`});return s+'</svg>'}
+const PROF={task:['Инженер цифровых двойников','переводит реальный процесс в модель и формулирует, что именно нужно считать'],data:['Специалист по геоданным','собирает и очищает данные, находит в них закономерности и ошибки'],model:['Инженер машинного обучения','создаёт и настраивает модели, подбирает признаки и гиперпараметры'],metric:['Инженер беспилотных систем','работает там, где цена ошибки высока и метрики определяют безопасность'],ethic:['Специалист по этичному ИИ','оценивает влияние систем на людей и снижает риски предвзятости'],ops:['Архитектор облачных решений','проектирует, как системы работают надёжно, быстро и безопасно']};
+function final(){G.stage=8;topbar();$('#app').classList.add('no-prev');confetti(60);
+ const sk={task:sScore(0),data:clamp(G.cleanScore-15*G.err[1],0,100),model:Math.round((sScore(2)-(G.pen.hue?10:0)+sScore(3))/2),metric:sScore(4),ethic:sScore(5),ops:Math.round((sScore(6)+sScore(7))/2)};
+ const keys=['task','data','model','metric','ethic','ops'],names={task:'Постановка',data:'Данные',model:'Модель',metric:'Метрики',ethic:'Этика',ops:'Запуск'};
+ const avg=Math.round(keys.reduce((s,k)=>s+sk[k],0)/6),tops=[...keys].sort((a,b)=>sk[b]-sk[a]).slice(0,2);
+ const grade=avg>=85?['Уверенный ML-инженер','Решения обоснованы, модель проверена честно. С таким подходом можно браться за реальные проекты.']:avg>=70?['Джуниор ML-инженер','Основа есть: ты понимаешь, как строится модель и где она может подвести. Дальше нужна практика.']:avg>=50?['Стажёр','Хорошее начало. Ты уже видишь, где прячутся ловушки: утечки, переобучение, смещение.']:['Новичок','ML требует практики. Попробуй пройти ещё раз и сравни результат.'];
+ const card=()=>`# Карточка модели «Эко-Сорт»\n\n**Задача:** бинарная классификация (годно / брак) для сортировки ПЭТ-пластика.\n**Алгоритм:** k ближайших соседей, k = ${G.k}.\n**Данные:** ${G.data.length} записей после очистки (удалено ${G.removed?G.removed.n:0}).\n**Признаки:** ${G.feats.map(fname).join(', ')}.\n**Метрики на тесте:** accuracy ${pc(G.testAcc)}, precision ${pc(G.conf.prec)}, recall ${pc(G.conf.rec)} при пороге ${G.thr.toFixed(2)}.\n**По заводам (аудит):** завод А ${pc(G.fair.A)}, завод Б ${pc(G.fair.B)}. Меры: ${[G.cfg.per?'нормализация по источнику':'',G.cfg.extra?'+80 образцов завода Б':''].filter(Boolean).join(', ')||'нет'}.\n**Развёртывание:** гибрид, решение на линии (≈17 мс), журнал и переобучение в облаке.\n**Ограничения:** модель чувствительна к смене поставщиков упаковки (дрейф данных); требуется мониторинг и регулярное переобучение.\n`;
+ V(`<div class="fin"><div class="card"><div class="kicker">Результат смены</div><h2>${grade[0]} · ${avg} из 100</h2><p class="mut mt">${grade[1]}</p><div class="mt">${radar(keys.map(k=>sk[k]),keys.map(k=>names[k]))}</div></div>
+ <div class="card"><div class="kicker">Показатели</div>${keys.map(k=>`<div class="skill"><span>${names[k]}</span><div class="bar"><i style="width:${sk[k]}%"></i></div><b>${sk[k]}</b></div>`).join('')}
+ <div class="kpi"><div><b>${pc(G.testAcc)}</b><span>accuracy на тесте</span></div><div><b>${pc(G.conf.prec)}</b><span>precision</span></div><div><b>${pc(G.conf.rec)}</b><span>recall</span></div><div><b>${G.cr}</b><span>кредитов осталось</span></div></div>
+ <div class="row mt"><button class="btn pri" id="dl">Скачать карточку модели (.md)</button></div><div class="cap" id="dlm"></div></div></div>
+ <div class="card mt"><div class="kicker">Куда это ведёт</div><h2>Твои сильные стороны и профессии</h2><p class="mut">Лучше всего у тебя получились: <b>${names[tops[0]]}</b> и <b>${names[tops[1]]}</b>. Похожие навыки нужны этим специалистам. Загляни в каталог PROFIUM и прочитай подробнее.</p>
+ ${tops.map(k=>`<div class="prof"><b>${PROF[k][0]}</b><br><span class="mut">${PROF[k][1]}</span></div>`).join('')}
+ <p class="mut small mt">Игра показывает лишь часть профессии: настоящий инженер ML много программирует, работает с математикой и годами учится. Это не диагноз и не приговор, а повод попробовать и понять, интересно ли тебе работать с данными.</p><div class="row mt"><button class="btn pri" id="again">Пройти заново</button></div></div>`);
+ $('#again').onclick=intro;
+ $('#dl').onclick=()=>{try{const b=new Blob([card()],{type:'text/markdown;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='model-card-eko-sort.md';a.click();$('#dlm').textContent='Файл сохранён'}catch(e){$('#dlm').textContent='Не удалось создать файл в этом браузере'}}}
+const STG=[st0,st1,st2,st3,st4,st5,st6,st7,final];
+intro();
+
+
+</script></body></html>

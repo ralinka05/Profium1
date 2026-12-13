@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Создай свой дизайн — PROFIUM</title>
+<style>
+:root{--ink:#28243b;--muted:#77738a;--paper:#fbf9ff;--line:#e9e3f2;--violet:#7454a8;--pink:#f1d9e7;--mint:#dcefe8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fbf8ff,#f8f3f8);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.brand{font-weight:900;letter-spacing:.12em;color:var(--violet)}.tag{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:28px;padding:30px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;box-shadow:0 14px 45px #48346b0b}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--violet);font-weight:800}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.02;margin:12px 0}.hero p{color:var(--muted);max-width:580px}.hero-art{min-height:220px;border-radius:22px;background:linear-gradient(135deg,#f3dce9,#e7e0fa 55%,#d8eee6);display:grid;place-items:center;font-size:90px}
+.panel{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px}.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.step{font-size:12px;padding:7px 11px;border-radius:99px;background:#f4f0f8;color:var(--muted)}.step.active{background:#e9def6;color:#5d3f8b;font-weight:800}
+h2{margin:0 0 8px;font-size:24px}.sub{color:var(--muted);margin:0 0 18px}.brief{padding:14px 16px;border-radius:16px;background:#f8f5fc;border-left:4px solid #a88bc9;margin:16px 0}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.choice{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;cursor:pointer;color:var(--ink);transition:.18s}.choice:hover{transform:translateY(-2px);border-color:#a88bc9}.choice.selected{border:2px solid var(--violet);background:#faf7ff}.swatches{display:flex;gap:7px;margin-bottom:9px}.swatches i{width:25px;height:25px;border-radius:50%;display:block}.choice b{display:block}.choice small{color:var(--muted)}
+.preview-wrap{display:grid;grid-template-columns:1fr .8fr;gap:20px;align-items:start}.poster{aspect-ratio:4/5;max-width:330px;width:100%;margin:auto;border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 30px #30233b1a;overflow:hidden;transition:.2s}.poster .mini{font-size:10px;letter-spacing:.2em;text-transform:uppercase}.poster h3{font-size:clamp(34px,5vw,52px);line-height:.95;margin:14px 0;overflow-wrap:anywhere}.poster p{font-size:14px;max-width:230px}.poster .shape{font-size:58px;align-self:flex-end}.poster.serif h3{font-family:Georgia,serif}.poster.bold h3{font-weight:950;letter-spacing:-.07em}.poster.soft h3{font-weight:500;letter-spacing:.02em}
+.controls{display:grid;gap:12px}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+button.primary,button.secondary{border:0;border-radius:13px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--violet);color:#fff}.secondary{background:#f1edf6;color:#5d4b70}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.feedback{margin-top:16px;padding:16px;border-radius:16px;background:#eef7f2;display:none}.feedback.show{display:block}.feedback strong{display:block;margin-bottom:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:760px){.hero,.preview-wrap{grid-template-columns:1fr}.hero-art{min-height:130px;font-size:64px}.options{grid-template-columns:1fr}.panel{padding:18px}.hero{padding:22px}}
+</style></head>
+<body><main>
+<div class="top"><div class="brand">PROFIUM</div><div class="tag">Профориентационная игра · Креативные индустрии</div></div>
+<section class="hero"><div><div class="eyebrow">ТВОЯ ТВОРЧЕСКАЯ ПРОФПРОБА</div><h1>Создай свой<br><span style="color:#8d6bb5">дизайн.</span></h1><p>Ты — графический дизайнер. Заказчик поручил тебе сделать афишу городского фестиваля. Продумай стиль, собери композицию и представь свою идею.</p></div><div class="hero-art">✦🎨</div></section>
+<section class="panel" id="work">
+<div class="steps"><span class="step active" id="s1">01 · Стиль</span><span class="step" id="s2">02 · Композиция</span><span class="step" id="s3">03 · Презентация</span></div>
+<div id="stage">
+<h2>Шаг 1. Выбери визуальное настроение</h2><p class="sub">Фестиваль называется «Город звучит». Какое настроение должна передавать афиша?</p>
+<div class="brief"><b>Задача заказчика:</b> привлечь подростков и взрослых на открытый музыкальный фестиваль. Афиша должна быть заметной, современной и легко читаться.</div>
+<div class="options">
+<button class="choice" data-palette="berry"><div class="swatches"><i style="background:#532c65"></i><i style="background:#f0a7bf"></i><i style="background:#ffe6b8"></i></div><b>Яркий и смелый</b><small>Контраст, энергия, движение</small></button>
+<button class="choice" data-palette="calm"><div class="swatches"><i style="background:#dcefe8"></i><i style="background:#456c68"></i><i style="background:#f7f0df"></i></div><b>Спокойный и лёгкий</b><small>Воздух, мягкие оттенки</small></button>
+<button class="choice" data-palette="night"><div class="swatches"><i style="background:#20243c"></i><i style="background:#7d76d8"></i><i style="background:#f4d66d"></i></div><b>Ночной город</b><small>Музыка, свет, атмосфера</small></button>
+</div>
+<div class="actions"><button class="primary" id="next1" disabled>Дальше</button></div>
+</div></section>
+<footer>PROFIUM · Попробуй профессию на практике. Результат игры — повод изучить профессию подробнее, а не оценка твоих способностей.</footer>
+</main>
+<script>
+const palettes={
+ berry:{bg:'#532c65',fg:'#fff2e6',accent:'#f0a7bf',shape:'✦'},
+ calm:{bg:'#dcefe8',fg:'#274b46',accent:'#456c68',shape:'✿'},
+ night:{bg:'#20243c',fg:'#fff4c7',accent:'#7d76d8',shape:'♫'}
+};
+let palette='berry',layout='center',font='bold';
+const stage=document.getElementById('stage');
+function steps(n){[1,2,3].forEach(i=>document.getElementById('s'+i).classList.toggle('active',i===n))}
+function render(){
+ const p=palettes[palette],title=document.getElementById('titleText')?.value||'ГОРОД\\nЗВУЧИТ',date=document.getElementById('dateText')?.value||'СУББОТА · 16:00';
+ document.getElementById('poster').style.background=p.bg;document.getElementById('poster').style.color=p.fg;
+ document.getElementById('poster').style.border='8px solid '+p.accent;
+ document.getElementById('posterTitle').textContent=title;document.getElementById('posterDate').textContent=date;
+ document.getElementById('poster').className='poster '+font;
+ document.getElementById('posterShape').textContent=p.shape;
+}
+document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{palette=b.dataset.palette;document.querySelectorAll('[data-palette]').forEach(x=>x.classList.toggle('selected',x===b));document.getElementById('next1').disabled=false});
+document.getElementById('next1').onclick=()=>{
+ steps(2);stage.innerHTML=`<h2>Шаг 2. Собери композицию</h2><p class="sub">Выбери, как будут располагаться элементы, и подбери характер заголовка.</p>
+ <div class="options">
+ <button class="choice selected" data-layout="center"><b>Центральная</b><small>Главный заголовок в центре</small></button>
+ <button class="choice" data-layout="left"><b>С акцентом слева</b><small>Динамичная асимметрия</small></button>
+ <button class="choice" data-layout="airy"><b>Минимализм</b><small>Много свободного пространства</small></button></div>
+ <div class="options" style="margin-top:12px">
+ <button class="choice selected" data-font="bold"><b>Смелый шрифт</b><small>Громкий и энергичный</small></button>
+ <button class="choice" data-font="serif"><b>Классический</b><small>Выразительный и культурный</small></button>
+ <button class="choice" data-font="soft"><b>Лёгкий</b><small>Мягкий и современный</small></button></div>
+ <div class="actions"><button class="secondary" id="back2">Назад</button><button class="primary" id="next2">К макету</button></div>`;
+ stage.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{layout=b.dataset.layout;stage.querySelectorAll('[data-layout]').forEach(x=>x.classList.toggle('selected',x===b))});
+ stage.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{font=b.dataset.font;stage.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('selected',x===b))});
+ document.getElementById('back2').onclick=()=>location.reload();document.getElementById('next2').onclick=showPreview;
+};
+function showPreview(){
+ steps(3);stage.innerHTML=`<h2>Шаг 3. Представь свою афишу</h2><p class="sub">Внеси финальные детали и посмотри, как выглядит твой макет.</p>
+ <div class="preview-wrap"><div class="poster ${font}" id="poster"><div class="mini">ГОРОДСКОЙ МУЗЫКАЛЬНЫЙ ФЕСТИВАЛЬ</div><div><h3 id="posterTitle">ГОРОД<br>ЗВУЧИТ</h3><p>Музыка объединяет. Встречаемся на главной площади!</p></div><div style="display:flex;justify-content:space-between;align-items:end"><span id="posterDate">СУББОТА · 16:00</span><span class="shape" id="posterShape">✦</span></div></div>
+ <div class="controls"><div class="field"><label for="titleText">Название афиши</label><input id="titleText" maxlength="24" value="ГОРОД ЗВУЧИТ"></div><div class="field"><label for="dateText">Дата и время</label><input id="dateText" maxlength="28" value="СУББОТА · 16:00"></div><div class="brief"><b>Проверь себя:</b><br>Заметен ли заголовок? Читается ли информация? Подходит ли стиль аудитории?</div><button class="primary" id="update">Обновить макет</button></div></div>
+ <div class="actions"><button class="secondary" id="back3">Изменить композицию</button><button class="primary" id="finish">Завершить проект</button></div><div class="feedback" id="result"><strong>Проект готов!</strong><span id="resultText"></span></div>`;
+ document.getElementById('update').onclick=render;render();
+ document.getElementById('back3').onclick=()=>document.getElementById('next1').click();
+ document.getElementById('finish').onclick=()=>{
+ let points=0;const p=palettes[palette];if(document.getElementById('titleText').value.trim().length>3)points++;if(document.getElementById('dateText').value.trim().length>3)points++;
+ const msg=points===2?'Ты предусмотрел(а) и название, и важную информацию о событии.':'Макет можно улучшить, добавив более понятные детали события.';
+ document.getElementById('resultText').textContent=msg+' В этой профпробе ты потренировал(а) работу с брифом, визуальным стилем и композицией. Дизайнеру также важны насмотренность, умение принимать обратную связь и объяснять свои решения.';
+ document.getElementById('result').classList.add('show');document.getElementById('finish').disabled=true;
+ try{localStorage.setItem('profium_game_designer',JSON.stringify({completed:true,palette,layout,font,finishedAt:new Date().toISOString()}))}catch(e){}
+ };
+}
+</script></body></html>
